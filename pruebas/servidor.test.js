@@ -179,3 +179,12 @@ test('una base de datos de la versión anterior se completa sola', async () => {
   const v = await levanta({ DATOS: dir }), d = navegador(v.base); await d('entrar', DUENO); const k = (await d('empresas', { empresa_id: 1, correo: 'v@v.es' })).d, n = navegador(v.base); await n('entrar', k); await n('clave', { actual: k.clave, nueva: 'una-clave-larga' });
   const p = (await n('productos')).d; assert.equal(p[0].precio, 9); assert.equal(p[0].stock, null);
 });
+
+test('mensajes: se recuerda a quién se ha escrito y no se mezclan empresas', async () => {
+  const n = await empresa(S.base, 'Mensajes', 'men@ejemplo.es'), x = await empresa(S.base, 'Otra', 'otra@ejemplo.es'); await n('productos/importar', { texto: CAT2 });
+  const c = (await n('clientes/guardar', { nombre: 'Bar', telefono: '600000001' })).d.id; await n('facturas/guardar', { cliente_id: c, numero: 'F1', importe: 10, vence: HACE(3) });
+  assert.equal((await n('cobros')).d.clientes[0].recordado, null); await n('mensajes/abierto', { que: 'cobro', id: c }); assert.equal((await n('cobros')).d.clientes[0].recordado, HACE(0));
+  const p = await pedido(n, c, [['A', 1, 'caja']]); await n('mensajes/abierto', { que: 'pedido', id: p.id }); assert.equal((await n('pedido?id=' + p.id)).d.respondido, HACE(0));
+  assert.match((await x('mensajes/abierto', { que: 'cobro', id: c })).d.error, /no existe/); assert.equal((await x('mensajes/abierto', { que: 'pedido', id: p.id })).c, 404); assert.match((await n('mensajes/abierto', { que: 'cobro' })).d.error, /Falta/);
+  await n('pedido/entrega', { id: p.id, entrega: '2027-03-01' }); await n('pedido/aprobar', { id: p.id }); assert.match((await n('almacen?dia=2027-03-01')).d.rutas[0].paradas[0].aviso, /reparto del 01\/03\/2027:\n- 1 caja de Aceite/);
+});

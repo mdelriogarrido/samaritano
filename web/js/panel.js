@@ -406,7 +406,7 @@
       (hayDeuda(p) ? '<div class="p-duda p-duda--sola"><p>' + debe(p.cliente) + ' ¿Lo sirves?</p><div><button type="button" class="boton boton--principal boton--chico" data-espera>Dejar en espera</button><button type="button" class="boton boton--borde boton--chico" data-sirve>Servir igualmente</button><button type="button" class="enlace-p" data-deudor="' + esc(p.cliente) + '">Ver facturas</button></div></div>' : '') +
       '<ul class="p-lineas">' + p.lineas.map(function (l, k) { return linea(p, l, k); }).join('') + '</ul>' + (p.estado !== 'nuevo' ? '' : '<div class="p-otro">' + (editando === 'mas' ? editor(null, 'mas') : '<button type="button" class="enlace-p" data-edita="mas">Añadir un producto</button>') + '</div>') + '<p class="p-total"><span>Total sin IVA</span><b>' + euros(total(p)) + '</b></p>' +
       olvidos(p).map(function (c) { return '<div class="p-duda p-duda--idea"><p>Siempre pide ' + cant(p.habitual[c], 'caja') + ' de ' + esc(prod(c).corto) + ' y hoy no. Quizá se le ha olvidado.</p><div><button type="button" class="boton boton--borde boton--chico" data-suma="' + c + '">Añadir</button><button type="button" class="boton boton--borde boton--chico" data-nosuma>No hace falta</button></div></div>'; }).join('') +
-      (p.estado === 'descartado' ? '' : '<section class="p-resp"><label for="p-resp">Respuesta para el cliente</label><textarea id="p-resp" rows="8">' + esc(respuesta(p)) + '</textarea><p><button type="button" class="boton boton--borde boton--chico" data-copia="p-resp">Copiar</button><span>La lees, la cambias si quieres y la envías tú.</span></p></section>') +
+      (p.estado === 'descartado' ? '' : '<section class="p-resp"><label for="p-resp">Respuesta para el cliente</label><textarea id="p-resp" rows="8">' + esc(respuesta(p)) + '</textarea>' + enviar('p-resp') + '<p>Se abre con el texto escrito. Lo lees, lo cambias si quieres y le das a enviar.</p></section>') +
       '<footer>' + deshacer() + (p.estado === 'nuevo' ? (p.lineas.length ? '<button type="button" class="boton boton--principal" data-aprueba>Aprobar pedido</button>' : '<button type="button" class="boton boton--principal" data-descarta>Descartar pedido</button>') + '<p class="error" role="alert"></p>' :
         (p.estado === 'aprobado' ? '<button type="button" class="boton boton--borde" data-csv>Descargar para tu programa</button>' : '<button type="button" class="boton boton--borde" data-recupera>' + (p.estado === 'espera' ? 'Volver a revisarlo' : 'Recuperar') + '</button>') +
         (de('nuevo').length ? '<button type="button" class="boton boton--principal" data-siguiente>Siguiente pedido</button>' : '<button type="button" class="boton boton--principal" data-vista="almacen">Ver la hoja de almacén</button>')) + '</footer>' +
@@ -417,10 +417,10 @@
   function vClientes() {
     var c = CLIENTES[cliente], debeHoy = falta(c), msg = debeHoy ? 'Hola, ¿qué tal? Estoy cerrando el reparto de esta semana y no he visto tu pedido. ¿Te mando lo de siempre? ' + c.suele + '.\n\nUn saludo.' : '';
     return '<h1 tabindex="-1">Clientes</h1><p class="p-sub">Cada cuánto pide cada uno y quién se ha saltado su día.</p><div class="p-dos p-dos--ancha"><ul class="p-lista p-lista--cli" aria-label="Clientes">' + CLIENTES.map(function (x, i) {
-      return '<li><button type="button" data-cliente="' + i + '"' + (i === cliente ? ' aria-current="true"' : '') + '><b>' + esc(x.nombre) + '</b><time>' + (x.falta && !falta(x) ? 'Hoy' : x.ultimo) + '</time><span>' + x.pauta + '</span>' + (falta(x) ? '<span class="estado estado--' + (x.avisado ? 'gris">Mensaje copiado' : 'revisar">Sin pedir') + '</span>' : '<span class="estado estado--seguro">Al día</span>') + '</button></li>';
+      return '<li><button type="button" data-cliente="' + i + '"' + (i === cliente ? ' aria-current="true"' : '') + '><b>' + esc(x.nombre) + '</b><time>' + (x.falta && !falta(x) ? 'Hoy' : x.ultimo) + '</time><span>' + x.pauta + '</span>' + (falta(x) ? '<span class="estado estado--' + (x.avisado ? 'gris">Avisado' : 'revisar">Sin pedir') + '</span>' : '<span class="estado estado--seguro">Al día</span>') + '</button></li>';
     }).join('') + '</ul><section class="p-caja"><h2 tabindex="-1">' + esc(c.nombre) + '</h2><dl class="p-ficha"><div><dt>Pide</dt><dd>' + c.pauta + '</dd></div><div><dt>Último pedido</dt><dd>' + (c.falta && !debeHoy ? 'Hoy' : c.ultimo) + '</dd></div><div><dt>Tarifa</dt><dd>' + (DESCUENTO[c.nombre] ? DESCUENTO[c.nombre] + ' % menos' : 'Normal') + '</dd></div>' + (MES[c.nombre] ? '<div><dt>El mes pasado</dt><dd>' + redondo(MES[c.nombre][0]) + ', ' + cambio(MES[c.nombre]) + ' que el anterior</dd></div>' : '') + (c.suele ? '<div><dt>Lo de siempre</dt><dd>' + esc(c.suele) + '</dd></div>' : '') + (OFRECE[c.nombre] ? '<div><dt>Puedes ofrecerle</dt><dd>' + esc(prod(OFRECE[c.nombre]).corto) + '. Lo piden clientes parecidos y este no.</dd></div>' : '') + aprendido.filter(function (a) { return a.cliente === c.nombre; }).map(function (a) { return '<div><dt>Cómo lo llama</dt><dd>«' + esc(a.dice) + '» es ' + esc(prod(a.codigo).corto) + '</dd></div>'; }).join('') + '</dl>' +
       '<div class="p-resp"><label for="p-nota">Nota fija</label><textarea id="p-nota" rows="2" placeholder="Horario, por dónde se descarga, a quién llamar…">' + esc(NOTAS[c.nombre] || '') + '</textarea><p>Sale en sus pedidos y en el mensaje del repartidor.</p></div>' +
-      (debeHoy ? '<div class="p-resp"><label for="p-msg">' + c.falta + '. Mensaje preparado:</label><textarea id="p-msg" rows="6">' + esc(msg) + '</textarea><p><button type="button" class="boton boton--principal boton--chico" data-copia="p-msg">Copiar mensaje</button><button type="button" class="boton boton--borde boton--chico" data-siempre>Preparar lo de siempre</button></p></div>' : '<p class="p-nada">Va al día. No hace falta que hagas nada.</p>') + '</section></div>';
+      (debeHoy ? '<div class="p-resp"><label for="p-msg">' + c.falta + '. Mensaje preparado:</label><textarea id="p-msg" rows="6">' + esc(msg) + '</textarea>' + enviar('p-msg') + '<p><button type="button" class="boton boton--borde boton--chico" data-siempre>Preparar lo de siempre</button></p></div>' : '<p class="p-nada">Va al día. No hace falta que hagas nada.</p>') + '</section></div>';
   }
 
   function vCobros() {
@@ -437,7 +437,7 @@
       }).join('') + '</ul><section class="p-caja"><h2 tabindex="-1">' + esc(deudor) + '</h2><ul class="p-facturas">' + facturas(deudor).map(function (f) {
         return '<li><span><b>' + f.numero + '</b><small>' + (f.dias > 0 ? 'Venció hace ' + f.dias + ' días' : 'Vence en ' + -f.dias + ' días') + '</small></span><span class="p-cant">' + euros(f.importe) + '</span><button type="button" class="boton boton--borde boton--chico" data-cobrada="' + f.numero + '" aria-label="Marcar ' + f.numero + ' como cobrada">Cobrada</button></li>';
       }).join('') + '</ul>' +
-      (v.length ? '<div class="p-resp"><label for="p-cobro">Recordatorio preparado</label><textarea id="p-cobro" rows="9">' + esc(recordatorio(deudor)) + '</textarea><p><button type="button" class="boton boton--principal boton--chico" data-copia="p-cobro">Copiar mensaje</button><span>Lo envías tú.</span></p></div>' : '<p class="p-nada">Todavía no ha vencido. No hace falta que hagas nada.</p>') + '</section></div>';
+      (v.length ? '<div class="p-resp"><label for="p-cobro">Recordatorio preparado</label><textarea id="p-cobro" rows="9">' + esc(recordatorio(deudor)) + '</textarea>' + enviar('p-cobro') + '<p>' + (RECORDADO[deudor] ? 'Último aviso: hoy.' : 'Se abre con el texto escrito y tú le das a enviar.') + '</p></div>' : '<p class="p-nada">Todavía no ha vencido. No hace falta que hagas nada.</p>') + '</section></div>';
   }
 
   function vMes() {
@@ -454,6 +454,15 @@
       '<section><h2 class="solo-lector">Clientes, de los que más bajan a los que más suben</h2><ul class="p-lista">' + nom.map(fila).join('') + '</ul></section></div>';
   }
 
+  // Botones para mandar un mensaje ya escrito. Se abre WhatsApp o el correo y lo envías tú.
+  // En la demo los clientes son inventados y no tienen teléfono: WhatsApp te deja elegir el contacto
+  function enviar(id, extra) {
+    return '<p class="p-enviar"><button type="button" class="boton boton--principal boton--chico" data-manda="wa" data-id="' + id + '">Enviar por WhatsApp</button><button type="button" class="boton boton--borde boton--chico" data-manda="mail" data-id="' + id + '">Enviar por correo</button><button type="button" class="enlace-p" data-copia="' + id + '">Copiar</button>' + (extra || '') + '</p>';
+  }
+  function manda(por, texto) {
+    var t = encodeURIComponent(texto);
+    if (por === 'wa') window.open('https://wa.me/?text=' + t, '_blank', 'noopener'); else location.href = 'mailto:?subject=' + encodeURIComponent('Mensaje de tu distribuidora') + '&body=' + t.replace(/%0A/g, '%0D%0A');
+  }
   function vRutas() {
     var ok = de('aprobado'), espera = de('espera').length;
     if (!ok.length) return pestanas(P_ALM) + '<h1 tabindex="-1">Rutas de reparto</h1><p class="p-sub">Los pedidos aprobados se reparten solos por zona y día.</p><div class="p-vacio"><p>Aún no has aprobado ninguno.</p><button type="button" class="boton boton--principal" data-siguiente>Revisar pedidos</button></div>';
@@ -462,8 +471,8 @@
       return '<section class="p-caja"><h2>' + r + '</h2><p class="p-nada">' + (ps.length ? varios(ps.length, 'parada', 'paradas') + ', ' + cant(n, 'caja') : 'Sin paradas') + '</p>' +
         (n > CABEN ? '<p class="p-duda">No cabe todo: en la furgoneta entran ' + CABEN + ' cajas. Pasa un cliente a otra ruta.</p>' : '') +
         '<ol>' + ps.map(function (p) {
-          return '<li><b>' + esc(p.cliente) + '</b><span>' + cant(bultos(p), 'caja') + ' · ' + euros(total(p)) + '</span><select class="sel" data-ruta="' + PEDIDOS.indexOf(p) + '" aria-label="Ruta de ' + esc(p.cliente) + '">' + RUTAS.map(function (x, j) { return '<option value="' + j + '"' + (j === i ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select></li>';
-        }).join('') + '</ol>' + (ps.length ? '<details class="p-porque p-chofer"><summary>Mensaje para el repartidor</summary><div class="p-resp"><textarea id="p-ruta-' + i + '" rows="8" aria-label="Mensaje para el repartidor, ' + r + '">' + esc(paraRepartir(r, ps)) + '</textarea><p><button type="button" class="boton boton--borde boton--chico" data-copia="p-ruta-' + i + '">Copiar</button></p></div></details>' : '') + '</section>';
+          return '<li><b>' + esc(p.cliente) + '</b><span>' + cant(bultos(p), 'caja') + ' · ' + euros(total(p)) + '</span><button type="button" class="enlace-p" data-manda="wa" data-texto="Hola, tu pedido ya está preparado y va en el próximo reparto. Un saludo." aria-label="Avisar a ' + esc(p.cliente) + ' por WhatsApp">Avisar</button><select class="sel" data-ruta="' + PEDIDOS.indexOf(p) + '" aria-label="Ruta de ' + esc(p.cliente) + '">' + RUTAS.map(function (x, j) { return '<option value="' + j + '"' + (j === i ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select></li>';
+        }).join('') + '</ol>' + (ps.length ? '<details class="p-porque p-chofer"><summary>Mensaje para el repartidor</summary><div class="p-resp"><textarea id="p-ruta-' + i + '" rows="8" aria-label="Mensaje para el repartidor, ' + r + '">' + esc(paraRepartir(r, ps)) + '</textarea>' + enviar('p-ruta-' + i) + '</div></details>' : '') + '</section>';
     }).join('') + '</div><div class="p-pie"><button type="button" class="boton boton--principal" data-imprime>Imprimir las rutas</button></div>';
   }
   // Si un producto sale en dos líneas del pedido, el repartidor lo ve sumado
@@ -497,7 +506,7 @@
       '<table class="p-tabla"><thead><tr><th scope="col"><span class="solo-lector">Hecho</span></th><th scope="col">Código</th><th scope="col">Producto</th><th scope="col">Total</th><th scope="col">Para quién</th></tr></thead><tbody>' + f.map(function (x) {
         return '<tr><td><input type="checkbox" data-hecho="' + x.k + '" aria-label="' + esc(x.p.nombre) + ' preparado"' + (preparado[x.k] ? ' checked' : '') + '></td><td class="p-cod">' + x.p.codigo + '</td><td><b>' + esc(x.p.nombre) + '</b></td><td class="p-cant">' + cant(x.n, x.u) + '</td><td>' + esc(Object.keys(x.de).map(function (c) { return c + ' (' + num(x.de[c]) + ')'; }).join(', ')) + '</td></tr>';
       }).join('') + '</tbody></table>' +
-      (pocos.length ? '<section class="p-caja p-pocos"><h2>Toca reponer</h2><p>' + pocos.map(function (c) { var q = Math.floor(quedan(c)); return esc(prod(c).nombre) + ' (' + (q === 1 ? 'queda 1 caja' : q ? 'quedan ' + q + ' cajas' : 'agotado') + ')'; }).join(', ') + '.</p><div class="p-resp"><label for="p-prov">Pedido para tu proveedor</label><textarea id="p-prov" rows="6">Hola, ¿me puedes servir esto?\n' + pocos.map(function (c) { return '- ' + cant(HASTA - Math.floor(quedan(c)), 'caja') + ' de ' + esc(prod(c).nombre); }).join('\n') + '\n\nGracias.</textarea><p><button type="button" class="boton boton--borde boton--chico" data-copia="p-prov">Copiar</button><span>Repone hasta ' + HASTA + ' cajas. Cámbialo si quieres.</span></p></div></section>' : '') +
+      (pocos.length ? '<section class="p-caja p-pocos"><h2>Toca reponer</h2><p>' + pocos.map(function (c) { var q = Math.floor(quedan(c)); return esc(prod(c).nombre) + ' (' + (q === 1 ? 'queda 1 caja' : q ? 'quedan ' + q + ' cajas' : 'agotado') + ')'; }).join(', ') + '.</p><div class="p-resp"><label for="p-prov">Pedido para tu proveedor</label><textarea id="p-prov" rows="6">Hola, ¿me puedes servir esto?\n' + pocos.map(function (c) { return '- ' + cant(HASTA - Math.floor(quedan(c)), 'caja') + ' de ' + esc(prod(c).nombre); }).join('\n') + '\n\nGracias.</textarea>' + enviar('p-prov') + '<p><span>Repone hasta ' + HASTA + ' cajas. Cámbialo si quieres.</span></p></div></section>' : '') +
       '<div class="p-pie"><button type="button" class="boton boton--principal" data-imprime>Imprimir la hoja</button><button type="button" class="boton boton--borde" data-vista="rutas">Ver las rutas</button><button type="button" class="boton boton--borde" data-csv="todos">Descargar todo para tu programa</button></div>';
   }
 
@@ -567,9 +576,12 @@
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
     voz('Archivo descargado.');
   }
+  // Apunta que ya se ha escrito a ese cliente, para no hacerlo dos veces
+  var RECORDADO = {};
+  function avisado(id) { if (id === 'p-msg') CLIENTES[cliente].avisado = true; else if (id === 'p-cobro') RECORDADO[deudor] = true; else return false; return true; }
   function copia(id, b) {
     var t = document.getElementById(id);
-    function listo() { b.textContent = 'Copiado'; voz('Texto copiado.'); if (id === 'p-msg') { CLIENTES[cliente].avisado = true; pinta('[data-copia]'); $('[data-copia]').textContent = 'Copiado'; } }
+    function listo() { b.textContent = 'Copiado'; voz('Texto copiado.'); if (id === 'p-msg') { avisado(id); pinta('[data-copia]'); $('[data-copia]').textContent = 'Copiado'; } }
     function aMano() { t.focus(); t.select(); try { document.execCommand('copy'); } catch (e) { /* queda seleccionado para copiarlo a mano */ } listo(); }
     if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t.value).then(listo, aMano); else aMano();
   }
@@ -686,6 +698,7 @@
       p.borrador = respuesta(p); p.estado = 'aprobado'; nota('Pedido aprobado'); voz('Pedido aprobado.'); pinta('[data-siguiente], .p-vista footer [data-vista]'); arriba('.p-pedido');
     }
     else if ('copia' in d) copia(d.copia, b);
+    else if ('manda' in d) { manda(d.manda, d.texto || document.getElementById(d.id).value); if (avisado(d.id)) pinta('[data-manda=' + d.manda + ']'); }
     else if ('csv' in d) csv(d.csv === 'todos' ? de('aprobado') : [p]);
     else if ('imprime' in d) window.print();
   });

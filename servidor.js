@@ -49,7 +49,7 @@ function dia(v) { // 31/01/2026, 31-1-26 o 2026-01-31
   const d = m[1] + '-' + String(m[2]).padStart(2, '0') + '-' + String(m[3]).padStart(2, '0'), f = new Date(d + 'T12:00:00Z'); return !isNaN(f) && f.toISOString().slice(0, 10) === d ? d : null;
 }
 function anota(u, texto, pedido = null) { haz('INSERT INTO registro (empresa_id, pedido_id, quien, texto, cuando) VALUES (?, ?, ?, ?, ?)', u.empresa_id, pedido, u.correo, texto, ahora()); }
-function suPedido(u, id) { const p = uno('SELECT id, cliente_id, canal, de, texto, estado, lector, aviso, tipo, creado, exportado, entrega FROM pedidos WHERE id = ? AND empresa_id = ?', +id || 0, u.empresa_id); if (!p) throw new Fallo(404, 'Ese pedido no existe.'); return p; }
+function suPedido(u, id) { const p = uno('SELECT id, cliente_id, canal, de, texto, estado, lector, aviso, tipo, creado, exportado, entrega, respondido FROM pedidos WHERE id = ? AND empresa_id = ?', +id || 0, u.empresa_id); if (!p) throw new Fallo(404, 'Ese pedido no existe.'); return p; }
 function abierto(u, id) { const p = suPedido(u, id); if (p.estado !== 'nuevo') mal('Este pedido ya está cerrado. Vuelve a abrirlo para cambiarlo.'); return p; }
 function suCliente(u, id) { if (!id) return null; const c = uno('SELECT * FROM clientes WHERE id = ? AND empresa_id = ?', +id, u.empresa_id); if (!c) mal('Ese cliente no existe.'); return c; }
 function completo(u, id) {
@@ -203,6 +203,12 @@ const R = {
     junto(() => f.forEach((x) => { const k = busca(x[c.cliente]), v = numero(x[c.precio]), p = uno('SELECT codigo FROM productos WHERE empresa_id = ? AND codigo = ?', u.empresa_id, x[c.codigo] || ''); if (!k || v === null || !p) { saltadas++; return; } haz('INSERT INTO precios VALUES (?, ?, ?) ON CONFLICT DO UPDATE SET precio = excluded.precio', k, p.codigo, v); bien++; })); return { bien, saltadas };
   },
 
+  // Se apunta el día en que se abrió el mensaje, para no escribir dos veces a la misma persona
+  'POST mensajes/abierto': (u, d) => {
+    if (d.que === 'pedido') { const p = suPedido(u, d.id); haz('UPDATE pedidos SET respondido = ? WHERE id = ?', N.hoy(), p.id); }
+    else { const c = suCliente(u, d.id) || mal('Falta el cliente.'); haz(d.que === 'cobro' ? 'UPDATE clientes SET recordado = ? WHERE id = ?' : 'UPDATE clientes SET avisado = ? WHERE id = ?', N.hoy(), c.id); }
+    return { dia: N.hoy() };
+  },
   'GET cobros': (u) => N.cobros(u.empresa_id),
   'POST facturas/guardar': (u, d) => {
     const c = suCliente(u, d.cliente_id) || mal('Elige el cliente.'), n = txt(d.numero, 60, 1, 'Falta el número de factura.'), i = numero(d.importe) || mal('Escribe un importe correcto.'), v = dia(d.vence) || mal('Falta la fecha de vencimiento.');

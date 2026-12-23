@@ -46,3 +46,6 @@
 .p-caja > .p-registro { margin-top: 8px; }
 @media (max-width: 560px) { .a-elige { width: 100%; } .a-elige .campo-a { flex: 1; } .p-pedido > header .a-dia { flex: 1 1 100%; max-width: none; } .p-registro li { flex-wrap: wrap; } .a-llega { width: 100%; } }
 @media print { .a-msj, .a-dias, .a-pista, .a-elige { display: none !important; } .a-hoja li, .a-paradas li { break-inside: avoid; } }
+.a-paradas time { color: var(--acento); margin-right: 4px; } .l-orden { margin: 0 0 16px; } .p-caja > .a-aviso { margin: 12px 0 0; } .a-hoja li > span { flex: 1; min-width: 0; }
+@media print { .l-ajuste, .l-orden, .l-carga { display: none !important; } }
+.l-ajuste { margin-bottom: 20px; } .a-paradas .p-pie { margin-top: 6px; }

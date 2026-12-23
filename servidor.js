@@ -5,6 +5,7 @@ const { uno, todos, haz, junto, copia } = require('./lib/datos.js');
 const { leer, llano, UNIDADES, PLURAL, hayIA } = require('./lib/leer.js');
 
 const N = require('./lib/negocio.js'), { cuanto } = N;
+const L = require('./lib/logistica.js');
 
 const PUERTO = process.env.PORT || 3000, SEGURO = process.env.NODE_ENV === 'production';
 const LIMITE_DIA = +process.env.LIMITE_DIA || 300;   // pedidos que puede leer cada empresa al día, para que el gasto de IA no se dispare
@@ -86,6 +87,9 @@ function columnas(filas, nombres, fijas = 5) {
 function unidad(v) { v = llano(v || ''); return UNIDADES.find((u) => v === u || v === llano(PLURAL[u])) || ({ ud: 'unidad', uds: 'unidad', un: 'unidad', kg: 'kilo', kgs: 'kilo', cj: 'caja', cjs: 'caja', bot: 'botella', m: 'metro', paq: 'paquete' })[v] || null; }
 
 // Con «conserva», lo que venga vacío no borra lo que ya había
+// Un sitio en el mapa y las horas a las que se puede ir. Vacío es que no se sabe
+function sitio(v) { v = txt(v, 1000); const p = L.punto(v); if (v && !p) mal('No entiendo la ubicación. En Google Maps, pulsa con el botón derecho en el sitio y copia los dos números que salen arriba.'); return p || { lat: null, lon: null }; }
+function horario(a, b) { a = txt(a, 5); b = txt(b, 5); if ((a && L.minutos(a) === null) || (b && L.minutos(b) === null)) mal('La hora no es correcta.'); if (a && b && L.minutos(b) <= L.minutos(a)) mal('La hora de cierre va después de la de apertura.'); return [a && L.hora(L.minutos(a)), b && L.hora(L.minutos(b))]; }
 function guardaProducto(e, p, conserva) {
   const cs = ['unidad', 'por_caja', 'precio', 'coste', 'stock', 'minimo', 'reponer', 'proveedor', 'oferta', 'oferta_hasta'], hay = uno('SELECT * FROM productos WHERE empresa_id = ? AND codigo = ?', e, p.codigo), v = cs.map((c) => { const x = p[c] ?? (conserva && hay ? hay[c] : null); return c === 'proveedor' ? x || '' : x; });
   if (hay) haz('UPDATE productos SET nombre = ?, ' + cs.map((c) => c + ' = ?').join(', ') + ' WHERE id = ?', p.nombre, ...v, hay.id);
@@ -151,11 +155,13 @@ const R = {
     if (c.codigo < 0 || c.nombre < 0) mal('Necesito al menos dos columnas: código y nombre.');
     let bien = 0; const saltadas = [];
     junto(() => {
+      const donde = d.sustituir ? todos("SELECT codigo, hueco FROM productos WHERE empresa_id = ? AND hueco <> ''", u.empresa_id) : [];
       if (d.sustituir) haz('DELETE FROM productos WHERE empresa_id = ?', u.empresa_id);
       fs2.forEach((f, i) => {
         const cod = (f[c.codigo] || '').slice(0, 60), nom = (f[c.nombre] || '').slice(0, 200); if (!cod || !nom) { saltadas.push(i + 1); return; }
         guardaProducto(u.empresa_id, { codigo: cod, nombre: nom, unidad: unidad(f[c.unidad]), por_caja: numero(f[c.por_caja]), precio: numero(f[c.precio]), coste: numero(f[c.coste]), stock: numero(f[c.stock]), minimo: numero(f[c.minimo]), reponer: numero(f[c.reponer]), proveedor: (f[c.proveedor] || '').slice(0, 120) || null, oferta: null, oferta_hasta: null }, true); bien++;
       });
+      donde.forEach((x) => haz('UPDATE productos SET hueco = ? WHERE empresa_id = ? AND codigo = ?', x.hueco, u.empresa_id, x.codigo)); // el sitio en el almacén no se pierde
       if (!bien) mal('No he encontrado productos. Pon el código y el nombre en columnas separadas.');
       anota(u, 'Catálogo: ' + bien + ' productos subidos');
     });
@@ -170,18 +176,18 @@ const R = {
   },
   'POST productos/borrar': (u, d) => { haz('DELETE FROM productos WHERE empresa_id = ? AND codigo = ?', u.empresa_id, txt(d.codigo, 60, 1)); return {}; },
 
-  'GET clientes': (u) => { const a = todos('SELECT a.id, a.cliente_id, a.dice, a.codigo FROM alias a JOIN clientes c ON c.id = a.cliente_id WHERE c.empresa_id = ? ORDER BY a.dice', u.empresa_id); const pr = todos('SELECT p.cliente_id, p.codigo, p.precio FROM precios p JOIN clientes c ON c.id = p.cliente_id WHERE c.empresa_id = ? ORDER BY p.codigo', u.empresa_id); return todos('SELECT id, codigo, nombre, telefono, correo, nota, descuento, zona, direccion, parada, (SELECT max(creado) FROM pedidos p WHERE p.cliente_id = clientes.id) AS ultimo FROM clientes WHERE empresa_id = ? ORDER BY nombre COLLATE NOCASE', u.empresa_id).map((c) => ({ ...c, alias: a.filter((x) => x.cliente_id === c.id), precios: pr.filter((x) => x.cliente_id === c.id) })); },
+  'GET clientes': (u) => { const a = todos('SELECT a.id, a.cliente_id, a.dice, a.codigo FROM alias a JOIN clientes c ON c.id = a.cliente_id WHERE c.empresa_id = ? ORDER BY a.dice', u.empresa_id); const pr = todos('SELECT p.cliente_id, p.codigo, p.precio FROM precios p JOIN clientes c ON c.id = p.cliente_id WHERE c.empresa_id = ? ORDER BY p.codigo', u.empresa_id); return todos('SELECT id, codigo, nombre, telefono, correo, nota, descuento, zona, direccion, parada, lat, lon, desde, hasta, (SELECT max(creado) FROM pedidos p WHERE p.cliente_id = clientes.id) AS ultimo FROM clientes WHERE empresa_id = ? ORDER BY nombre COLLATE NOCASE', u.empresa_id).map((c) => ({ ...c, alias: a.filter((x) => x.cliente_id === c.id), precios: pr.filter((x) => x.cliente_id === c.id) })); },
   'POST clientes/guardar': (u, d) => {
-    const v = [txt(d.nombre, 120, 1, 'Falta el nombre.'), txt(d.codigo, 60), txt(d.telefono, 30), txt(d.correo, 200).toLowerCase(), txt(d.nota, 500), numero(d.descuento) || 0, txt(d.zona, 60), txt(d.direccion, 200), numero(d.parada)]; if (v[5] > 100) mal('El descuento no puede pasar del 100 %.');
+    const v = [txt(d.nombre, 120, 1, 'Falta el nombre.'), txt(d.codigo, 60), txt(d.telefono, 30), txt(d.correo, 200).toLowerCase(), txt(d.nota, 500), numero(d.descuento) || 0, txt(d.zona, 60), txt(d.direccion, 200), numero(d.parada)], g = sitio(d.ubicacion); v.push(g.lat, g.lon, ...horario(d.desde, d.hasta)); if (v[5] > 100) mal('El descuento no puede pasar del 100 %.');
     const otro = todos('SELECT id, nombre FROM clientes WHERE empresa_id = ?', u.empresa_id).find((c) => llano(c.nombre) === llano(v[0]) && c.id !== +d.id); if (otro) mal('Ya tienes un cliente con ese nombre.');
-    if (d.id) { suCliente(u, d.id); haz('UPDATE clientes SET nombre = ?, codigo = ?, telefono = ?, correo = ?, nota = ?, descuento = ?, zona = ?, direccion = ?, parada = ? WHERE id = ?', ...v, +d.id); return { id: +d.id }; }
-    return { id: Number(haz('INSERT INTO clientes (nombre, codigo, telefono, correo, nota, descuento, zona, direccion, parada, empresa_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', ...v, u.empresa_id).lastInsertRowid) };
+    if (d.id) { suCliente(u, d.id); haz('UPDATE clientes SET nombre = ?, codigo = ?, telefono = ?, correo = ?, nota = ?, descuento = ?, zona = ?, direccion = ?, parada = ?, lat = ?, lon = ?, desde = ?, hasta = ? WHERE id = ?', ...v, +d.id); return { id: +d.id }; }
+    return { id: Number(haz('INSERT INTO clientes (nombre, codigo, telefono, correo, nota, descuento, zona, direccion, parada, lat, lon, desde, hasta, empresa_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', ...v, u.empresa_id).lastInsertRowid) };
   },
   'POST clientes/importar': (u, d) => {
-    const f = tabla(txt(d.texto, 1e6, 3, 'El archivo está vacío.')).slice(0, 20001), c = columnas(f, { codigo: /^(codigo|cod)\b/, nombre: /^(nombre|cliente|razon social)\b/, telefono: /^(telefono|movil|tel)\b/, correo: /^(correo|email|e mail)\b/, descuento: /^(descuento|dto)\b/, zona: /^(zona|ruta)\b/, direccion: /^(direccion|domicilio)\b/, parada: /^(parada|orden)\b/ }, 4);
+    const f = tabla(txt(d.texto, 1e6, 3, 'El archivo está vacío.')).slice(0, 20001), c = columnas(f, { codigo: /^(codigo|cod)\b/, nombre: /^(nombre|cliente|razon social)\b/, telefono: /^(telefono|movil|tel)\b/, correo: /^(correo|email|e mail)\b/, descuento: /^(descuento|dto)\b/, zona: /^(zona|ruta)\b/, direccion: /^(direccion|domicilio)\b/, parada: /^(parada|orden)\b/, ubicacion: /^(ubicacion|coordenadas|mapa)\b/, desde: /^(desde|abre)\b/, hasta: /^(hasta|cierra)\b/ }, 4);
     if (c.nombre < 0) mal('Necesito una columna con el nombre.'); let bien = 0;
-    junto(() => f.forEach((x) => { const n = (x[c.nombre] || '').slice(0, 120); if (!n) return; const k = uno('SELECT * FROM clientes WHERE empresa_id = ? AND nombre = ?', u.empresa_id, n) || {}, o = (q, m) => (x[c[q]] || '').slice(0, m) || k[q] || '', w = [o('codigo', 60), o('telefono', 30), o('correo', 200).toLowerCase(), Math.min(100, numero(x[c.descuento]) ?? k.descuento ?? 0), o('zona', 60), o('direccion', 200), numero(x[c.parada]) ?? k.parada ?? null];
-      if (k.id) haz('UPDATE clientes SET codigo = ?, telefono = ?, correo = ?, descuento = ?, zona = ?, direccion = ?, parada = ? WHERE id = ?', ...w, k.id); else haz('INSERT INTO clientes (codigo, telefono, correo, descuento, zona, direccion, parada, empresa_id, nombre) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)', ...w, u.empresa_id, n); bien++; }));
+    junto(() => f.forEach((x) => { const n = (x[c.nombre] || '').slice(0, 120); if (!n) return; const k = uno('SELECT * FROM clientes WHERE empresa_id = ? AND nombre = ?', u.empresa_id, n) || {}, o = (q, m) => (x[c[q]] || '').slice(0, m) || k[q] || '', w = [o('codigo', 60), o('telefono', 30), o('correo', 200).toLowerCase(), Math.min(100, numero(x[c.descuento]) ?? k.descuento ?? 0), o('zona', 60), o('direccion', 200), numero(x[c.parada]) ?? k.parada ?? null], g = L.punto(x[c.ubicacion]) || k, hs = ['desde', 'hasta'].map((q) => { const m = L.minutos((x[c[q]] || '').trim()); return m === null ? k[q] || '' : L.hora(m); }); w.push(g.lat ?? null, g.lon ?? null, ...hs);
+      if (k.id) haz('UPDATE clientes SET codigo = ?, telefono = ?, correo = ?, descuento = ?, zona = ?, direccion = ?, parada = ?, lat = ?, lon = ?, desde = ?, hasta = ? WHERE id = ?', ...w, k.id); else haz('INSERT INTO clientes (codigo, telefono, correo, descuento, zona, direccion, parada, lat, lon, desde, hasta, empresa_id, nombre) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', ...w, u.empresa_id, n); bien++; }));
     return { bien };
   },
   'POST clientes/borrar': (u, d) => { const c = suCliente(u, d.id) || mal('Falta el cliente.'); haz('DELETE FROM clientes WHERE id = ?', c.id); anota(u, 'Cliente borrado: ' + c.nombre); return {}; },
@@ -221,8 +227,24 @@ const R = {
   },
   'POST facturas/cobrada': (u, d) => { const f = uno('SELECT * FROM facturas WHERE id = ? AND empresa_id = ?', +d.id || 0, u.empresa_id) || mal('Esa factura no existe.'); haz('UPDATE facturas SET cobrada = ? WHERE id = ?', d.no ? null : N.hoy(), f.id); anota(u, 'Factura ' + f.numero + (d.no ? ' vuelve a estar pendiente' : ' cobrada')); return {}; },
   'POST facturas/borrar': (u, d) => { haz('DELETE FROM facturas WHERE id = ? AND empresa_id = ?', +d.id || 0, u.empresa_id); return {}; },
-  'GET almacen': (u, d) => N.almacen(u.empresa_id, dia(d.dia) || N.siguienteLaborable()),
-  'POST almacen/recibido': (u, d) => { const n = numero(d.cantidad) || mal('Escribe una cantidad correcta.'), r = haz('UPDATE productos SET stock = round(coalesce(stock, 0) + ?, 4) WHERE empresa_id = ? AND codigo = ?', n, u.empresa_id, String(d.codigo || '')); if (!r.changes) mal('Ese producto no existe.'); anota(u, 'Género recibido: ' + String(n).replace('.', ',') + ' de ' + d.codigo); return {}; },
+  'GET almacen': (u, d) => N.almacen(u.empresa_id, dia(d.dia) || N.siguienteLaborable(), d.mio === '1'),
+  'POST almacen/reparto': (u, d) => { const g = sitio(d.ubicacion), h = horario(d.sale, '')[0] || '08:00'; haz('UPDATE empresas SET lat = ?, lon = ?, sale = ?, caben = ? WHERE id = ?', g.lat, g.lon, h, numero(d.caben) || null, u.empresa_id); return {}; },
+  'GET almacen/sitios': (u) => N.sitios(u.empresa_id),
+  'POST almacen/medidas': (u, d) => {
+    const p = Math.round(numero(d.pasillos) || 0), h = Math.round(numero(d.huecos) || 0); if (p < 1 || p > 26 || h < 1 || h > 60) mal('Puedes poner de 1 a 26 pasillos y de 1 a 60 huecos en cada uno.');
+    const hay = new Set(L.huecos(p, h).map((x) => x.hueco));
+    junto(() => { haz('UPDATE empresas SET pasillos = ?, huecos = ? WHERE id = ?', p, h, u.empresa_id); todos("SELECT codigo, hueco FROM productos WHERE empresa_id = ? AND hueco <> ''", u.empresa_id).filter((x) => !hay.has(x.hueco)).forEach((x) => N.ubica(u.empresa_id, x.codigo, '')); }); return {};
+  },
+  'POST almacen/ubicar': (u, d) => {
+    const c = txt(d.codigo, 60, 1, 'Falta el producto.'), h = txt(d.hueco, 6), e = uno('SELECT pasillos, huecos FROM empresas WHERE id = ?', u.empresa_id); if (!uno('SELECT 1 AS si FROM productos WHERE empresa_id = ? AND codigo = ?', u.empresa_id, c)) mal('Ese producto no existe.');
+    if (h && !L.huecos(e.pasillos || 0, e.huecos || 0).some((x) => x.hueco === h)) mal('Ese hueco no existe.');
+    junto(() => N.ubica(u.empresa_id, c, h)); return {};
+  },
+  // Da sitio de una vez a todo lo que no lo tiene
+  'POST almacen/colocar': (u) => { const s = Object.entries(N.sitios(u.empresa_id).sitios || {}); junto(() => s.forEach(([c, h]) => N.ubica(u.empresa_id, c, h))); return { bien: s.length }; },
+  'POST almacen/recibido': (u, d) => { const n = numero(d.cantidad) || mal('Escribe una cantidad correcta.'), r = haz('UPDATE productos SET stock = round(coalesce(stock, 0) + ?, 4) WHERE empresa_id = ? AND codigo = ?', n, u.empresa_id, String(d.codigo || '')); if (!r.changes) mal('Ese producto no existe.'); anota(u, 'Género recibido: ' + String(n).replace('.', ',') + ' de ' + d.codigo);
+    // Dice dónde guardarlo. Si es la primera vez, le da sitio
+    const x = N.sitios(u.empresa_id); if (!x.pasillos) return {}; const p = x.productos.find((y) => y.codigo === d.codigo), h = p.hueco || x.sitios[p.codigo] || ''; if (h && !p.hueco) N.ubica(u.empresa_id, p.codigo, h); return { nombre: p.nombre, hueco: h, nuevo: !p.hueco, lleno: !h }; },
   'GET resumen': (u, d) => N.resumen(u.empresa_id, /^20\d\d-(0[1-9]|1[0-2])$/.test(d.mes) ? d.mes : N.hoy().slice(0, 7)),
   'POST alias/borrar': (u, d) => { haz('DELETE FROM alias WHERE id = ? AND cliente_id IN (SELECT id FROM clientes WHERE empresa_id = ?)', +d.id || 0, u.empresa_id); return {}; },
 

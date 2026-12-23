@@ -16,7 +16,10 @@ Es el programa que usarán tus clientes. La web (carpeta `web`) es el escaparate
 - Sugiere lo que ese cliente pide otras veces y repite su último pedido.
 - Enseña qué clientes se retrasan en pedir.
 - Lleva los cobros: qué te deben, qué ha vencido y el recordatorio ya escrito.
-- Prepara el almacén: todo lo del día sumado, las rutas por zona y lo que hay que pedir a cada proveedor.
+- Abre WhatsApp o el correo con cada mensaje ya escrito y apunta el día en que escribiste a cada cliente. El último toque, enviar, lo das tú.
+- Prepara el almacén: todo lo del día sumado, en el orden de los pasillos, y lo que hay que pedir a cada proveedor.
+- Calcula cada ruta: el orden de las paradas según las horas a las que recibe cada cliente, la hora aproximada de llegada, cómo cargar la furgoneta y el enlace de Google Maps. Hace falta poner la ubicación del almacén (en Rutas) y la de cada cliente (en su ficha).
+- Da sitio a cada producto según lo que sale: lo que más, cerca de la puerta. Dice dónde guardar lo que llega y qué cambios de sitio compensan.
 - Hace el resumen del mes: ventas, margen, lo que más se vende y quién compra menos.
 - Los pedidos aprobados se descargan en un archivo CSV para importarlos en el programa de gestión, con su precio y su día de entrega.
 - En Android, si la instalas en el móvil, se puede compartir un mensaje de WhatsApp directamente a Samaritano.
@@ -25,6 +28,8 @@ Es el programa que usarán tus clientes. La web (carpeta `web`) es el escaparate
 
 - [PENDIENTE] Probarla con la IA de verdad. Las pruebas se han hecho con una IA simulada, porque hace falta tu clave.
 - [PENDIENTE] Que WhatsApp y el correo entren solos. La aplicación ya tiene una dirección de entrada (en Ajustes), pero hay que conectarla con tu cuenta de WhatsApp Business y con tu correo.
+- Los kilómetros y las horas de las rutas se calculan en línea recta con un margen y no cuentan el tráfico. El botón de Google Maps sí da el camino real. Al abrirlo, Google recibe las coordenadas de las paradas.
+- La colocación cuenta un producto por hueco y no mira el peso ni el tamaño.
 - [PENDIENTE] Los audios. Por ahora hay que escribir o pegar lo que dicen.
 - [PENDIENTE] Adaptar el archivo de pedidos al programa de cada cliente. El de ahora es general.
 - [PENDIENTE] Recuperar la contraseña por correo. Por ahora la cambias tú desde tu cuenta.

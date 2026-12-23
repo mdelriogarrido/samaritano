@@ -188,3 +188,25 @@ test('mensajes: se recuerda a quién se ha escrito y no se mezclan empresas', as
   assert.match((await x('mensajes/abierto', { que: 'cobro', id: c })).d.error, /no existe/); assert.equal((await x('mensajes/abierto', { que: 'pedido', id: p.id })).c, 404); assert.match((await n('mensajes/abierto', { que: 'cobro' })).d.error, /Falta/);
   await n('pedido/entrega', { id: p.id, entrega: '2027-03-01' }); await n('pedido/aprobar', { id: p.id }); assert.match((await n('almacen?dia=2027-03-01')).d.rutas[0].paradas[0].aviso, /reparto del 01\/03\/2027:\n- 1 caja de Aceite/);
 });
+
+test('reparto: ruta con horas, carga y enlace al mapa; cada empresa con lo suyo', async () => {
+  const n = await empresa(S.base, 'Ruta', 'ruta@ejemplo.es'); await n('productos/importar', { texto: CAT2 });
+  assert.match((await n('clientes/guardar', { nombre: 'Mal', ubicacion: 'Calle Mayor' })).d.error, /ubicación/); assert.match((await n('clientes/guardar', { nombre: 'Mal', desde: '12:00', hasta: '09:00' })).d.error, /cierre/);
+  const ids = []; for (const c of [{ nombre: 'A lejos', ubicacion: '39.60, -0.38', parada: 1 }, { nombre: 'B cerca', ubicacion: '39.48, -0.38', parada: 3 }, { nombre: 'C media', ubicacion: 'https://www.google.com/maps/@39.54,-0.38,15z', parada: 2, desde: '08:00', hasta: '12:00' }, { nombre: 'D sin sitio' }]) ids.push((await n('clientes/guardar', { zona: 'Norte', ...c })).d.id);
+  for (const c of ids) { const p = await pedido(n, c, [['A', 2, 'caja']]); await n('pedido/entrega', { id: p.id, entrega: '2027-03-01' }); await n('pedido/aprobar', { id: p.id }); }
+  let r = (await n('almacen?dia=2027-03-01')).d.rutas[0]; assert.equal(r.calculada, false); assert.equal(r.bultos, 8);
+  await n('almacen/reparto', { ubicacion: '39.47, -0.38', sale: '08:00', caben: 6 }); const a = (await n('almacen?dia=2027-03-01')).d; r = a.rutas[0];
+  assert.equal(r.calculada, true); assert.equal(r.paradas.at(-1).nombre, 'D sin sitio'); assert.equal(r.sin, 1); assert.match(r.paradas[0].llega, /^08:\d\d$/); assert.match(r.maps[0], /^https:\/\/www\.google\.com\/maps\/dir\//); assert.match(r.mensaje, /Sobre las 08:/); assert.match(r.paradas.find((p) => p.nombre === 'C media').recibe, /08:00 a 12:00/); assert.equal(a.caben, 6);
+  assert.deepEqual((await n('almacen?mio=1&dia=2027-03-01')).d.rutas[0].paradas.map((p) => p.nombre[0]), ['A', 'C', 'B', 'D']);
+  await n('clientes/importar', { texto: 'nombre;ubicacion;desde;hasta\nE nuevo;39.5, -0.4;9:00;11:00' }); const e = (await n('clientes')).d.find((c) => c.nombre === 'E nuevo'); assert.deepEqual([e.lat, e.lon, e.desde, e.hasta], [39.5, -0.4, '09:00', '11:00']);
+});
+test('almacén: da sitio, dice dónde guardar y cambia dos productos', async () => {
+  const n = await empresa(S.base, 'Sitios', 'sitios@ejemplo.es'), x = await empresa(S.base, 'Vecina', 'vecina@ejemplo.es'); await n('productos/importar', { texto: CAT2 }); await x('productos/importar', { texto: CAT2 });
+  assert.equal((await n('almacen/sitios')).d.pasillos, null); assert.match((await n('almacen/medidas', { pasillos: 40, huecos: 2 })).d.error, /26 pasillos/); assert.deepEqual((await n('almacen/recibido', { codigo: 'A', cantidad: 1 })).d, {});
+  await n('almacen/medidas', { pasillos: 2, huecos: 10 }); const c = (await n('clientes/guardar', { nombre: 'Bar' })).d.id, p = await pedido(n, c, [['A', 1, 'caja']]); await n('pedido/aprobar', { id: p.id });
+  const r = (await n('almacen/recibido', { codigo: 'A', cantidad: 5 })).d; assert.deepEqual([r.hueco, r.nuevo], ['A-01', true]); assert.equal((await n('almacen/recibido', { codigo: 'A', cantidad: 5 })).d.nuevo, false);
+  await n('almacen/colocar', {}); let s = (await n('almacen/sitios')).d; assert.ok(s.productos.every((y) => y.hueco)); const b = s.productos.find((y) => y.codigo !== 'A');
+  await n('almacen/ubicar', { codigo: 'A', hueco: b.hueco }); s = (await n('almacen/sitios')).d; assert.equal(s.productos.find((y) => y.codigo === b.codigo).hueco, 'A-01');
+  await n('productos/importar', { texto: CAT2, sustituir: true }); assert.equal((await n('almacen/sitios')).d.productos.find((y) => y.codigo === 'A').hueco, b.hueco); assert.match((await n('almacen/ubicar', { codigo: 'A', hueco: 'Z-99' })).d.error, /hueco/);
+  await n('almacen/medidas', { pasillos: 1, huecos: 1 }); assert.equal((await n('almacen/sitios')).d.productos.filter((y) => y.hueco).length, 1); assert.equal((await x('almacen/sitios')).d.pasillos, null);
+});

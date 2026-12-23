@@ -64,6 +64,15 @@
   var RUTAS = ['Centro, mañana', 'Costa, el jueves', 'Sierra, el lunes'];
   var CABEN = 90; // cajas por furgoneta
   var RUTA_DE = { 'Cafetería Central': 0, 'Taberna Los Arcos': 0, 'Bar La Esquina': 1, 'Hotel Mirador': 1, 'Vinoteca El Tapón': 1, 'Restaurante Casa Lola': 2 };
+  // De dónde sale la furgoneta, dónde está cada cliente y a qué horas recibe. Todo inventado
+  var NAVE = { lat: 39.4512, lon: -0.4290 }, SALE = '08:00';
+  var SITIO = { 'Cafetería Central': [39.4702, -0.3768, '', '10:00'], 'Taberna Los Arcos': [39.4781, -0.3702, '', ''], 'Bar La Esquina': [39.3300, -0.3120, '10:00', '13:00'], 'Hotel Mirador': [39.2750, -0.2780, '08:00', '11:00'],
+    'Vinoteca El Tapón': [39.3850, -0.3330, '', ''], 'Restaurante Casa Lola': [39.6800, -0.4600, '09:00', '12:00'], 'Bodeguita Sur': [39.4405, -0.3890, '', ''], 'Asador El Roble': [39.6300, -0.5900, '', '13:00'] };
+  // Almacén de ejemplo: tres pasillos de ocho huecos, en cuántos pedidos salió cada producto en 90 días y dónde está ahora
+  var PASILLOS = 3, HUECOS = 8;
+  var VECES = { '4012': 96, '4701': 88, '4101': 71, '4021': 64, '4703': 52, '4010': 30, '4301': 26, '4702': 24, '4401': 21, '4024': 14, '4102': 12, '4015': 9, '4501': 8, '4105': 7, '4303': 5, '4402': 4, '4201': 4, '4108': 3, '4502': 2, '4601': 1, '4018': 1 };
+  var HUECO = { '4012': 'C-07', '4701': 'A-01', '4101': 'B-08', '4021': 'A-02', '4703': 'A-03', '4010': 'A-06', '4301': 'B-04', '4702': 'B-01', '4401': 'A-07', '4024': 'B-05', '4102': 'C-02', '4015': 'B-06', '4501': 'C-03', '4105': 'A-08', '4303': 'C-04', '4402': 'C-05', '4201': 'B-02', '4108': 'C-06', '4502': 'A-04', '4601': 'A-05' };
+  var guardado = null; // lo último que ha llegado y dónde va
   // Ventas del mes pasado y del anterior
   var MES = { 'Bodeguita Sur': [412, 905], 'Asador El Roble': [618, 1040], 'Bar La Esquina': [1180, 1095], 'Cafetería Central': [642, 655],
     'Taberna Los Arcos': [538, 520], 'Hotel Mirador': [3420, 3110], 'Vinoteca El Tapón': [1515, 1480], 'Restaurante Casa Lola': [1290, 1205] };
@@ -184,7 +193,7 @@
   function guarda() {
     if (borrando) return;
     var f = foto();
-    f.dia = new Date().toDateString(); f.notas = NOTAS; f.preparado = preparado;
+    f.dia = new Date().toDateString(); f.notas = NOTAS; f.hueco = HUECO; f.stock = STOCK; f.preparado = preparado;
     f.hechos = hechos.map(function (h) { return { quien: h.quien, texto: h.texto, hora: h.hora }; });
     try { localStorage.setItem(CLAVE, JSON.stringify(f, function (k, v) { return PRODUCTOS.indexOf(v) >= 0 ? { $prod: v.codigo } : v; })); } catch (e) { /* sin almacenamiento, la demo funciona igual */ }
   }
@@ -193,7 +202,7 @@
       var f = JSON.parse(localStorage.getItem(CLAVE), function (k, v) { return v && v.$prod ? prod(v.$prod) : v; });
       if (!f) return;
       if (f.dia !== new Date().toDateString()) { localStorage.removeItem(CLAVE); return; }
-      vuelve(f); hechos = f.hechos; NOTAS = f.notas; preparado = f.preparado;
+      vuelve(f); hechos = f.hechos; NOTAS = f.notas; HUECO = f.hueco || HUECO; STOCK = f.stock || STOCK; preparado = f.preparado;
     } catch (e) { /* si no se puede leer, se empieza de cero */ }
   }
   function reloj() { var h = new Date(); return ('0' + h.getHours()).slice(-2) + ':' + ('0' + h.getMinutes()).slice(-2); }
@@ -245,11 +254,11 @@
   };
 
   // Pantallas que van dentro de otra
-  var DENTRO = { mes: 'hoy', registro: 'hoy', repaso: 'hoy', rutas: 'almacen', producto: 'almacen', nuevo: 'pedidos' };
+  var DENTRO = { sitios: 'almacen', mes: 'hoy', registro: 'hoy', repaso: 'hoy', rutas: 'almacen', producto: 'almacen', nuevo: 'pedidos' };
   function pestanas(lista) {
     return '<div class="p-pest">' + lista.map(function (x) { return '<button type="button" data-vista="' + x[0] + '"' + (x[0] === vista ? ' aria-current="page"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div>';
   }
-  var P_HOY = [['hoy', 'Hoy'], ['mes', 'El mes pasado'], ['registro', 'Registro']], P_ALM = [['almacen', 'Preparar'], ['rutas', 'Rutas de reparto']];
+  var P_HOY = [['hoy', 'Hoy'], ['mes', 'El mes pasado'], ['registro', 'Registro']], P_ALM = [['almacen', 'Preparar'], ['rutas', 'Rutas de reparto'], ['sitios', 'Colocar']];
 
   function chapa(p) {
     if (p.estado === 'aprobado') return '<span class="estado estado--seguro">Aprobado</span>';
@@ -467,12 +476,17 @@
     var ok = de('aprobado'), espera = de('espera').length;
     if (!ok.length) return pestanas(P_ALM) + '<h1 tabindex="-1">Rutas de reparto</h1><p class="p-sub">Los pedidos aprobados se reparten solos por zona y día.</p><div class="p-vacio"><p>Aún no has aprobado ninguno.</p><button type="button" class="boton boton--principal" data-siguiente>Revisar pedidos</button></div>';
     return pestanas(P_ALM) + '<h1 tabindex="-1">Rutas de reparto</h1><p class="p-sub">' + varios(ok.length, 'pedido repartido', 'pedidos repartidos') + ' por zona y día.' + (espera ? ' ' + varios(espera, 'pedido', 'pedidos') + ' en espera de cobro no ' + (espera === 1 ? 'sale.' : 'salen.') : '') + '</p><div class="p-rutas">' + RUTAS.map(function (r, i) {
-      var ps = ok.filter(function (p) { return p.ruta === i; }), n = ps.reduce(function (s, p) { return s + bultos(p); }, 0);
-      return '<section class="p-caja"><h2>' + r + '</h2><p class="p-nada">' + (ps.length ? varios(ps.length, 'parada', 'paradas') + ', ' + cant(n, 'caja') : 'Sin paradas') + '</p>' +
+      var r1 = Logistica.ruta(NAVE, ok.filter(function (p) { return p.ruta === i; }).map(function (p) { var x = SITIO[p.cliente] || [null, null, '', '']; return { p: p, lat: x[0], lon: x[1], desde: Logistica.minutos(x[2]), hasta: Logistica.minutos(x[3]), bultos: bultos(p) }; }), Logistica.minutos(SALE));
+      var ps = r1.paradas.map(function (x) { return x.p; }), n = ps.reduce(function (s, p) { return s + bultos(p); }, 0), tarde = r1.paradas.filter(function (x) { return x.tarde; });
+      return '<section class="p-caja"><h2>' + r + '</h2><p class="p-nada">' + (ps.length ? varios(ps.length, 'parada', 'paradas') + ', ' + cant(n, 'caja') + (r1.calculada ? '. Unos ' + Math.round(r1.km) + ' km, vuelta sobre las ' + aprox(r1.vuelve) + '.' : '') : 'Sin paradas') + '</p>' +
         (n > CABEN ? '<p class="p-duda">No cabe todo: en la furgoneta entran ' + CABEN + ' cajas. Pasa un cliente a otra ruta.</p>' : '') +
-        '<ol>' + ps.map(function (p) {
-          return '<li><b>' + esc(p.cliente) + '</b><span>' + cant(bultos(p), 'caja') + ' · ' + euros(total(p)) + '</span><button type="button" class="enlace-p" data-manda="wa" data-texto="Hola, tu pedido ya está preparado y va en el próximo reparto. Un saludo." aria-label="Avisar a ' + esc(p.cliente) + ' por WhatsApp">Avisar</button><select class="sel" data-ruta="' + PEDIDOS.indexOf(p) + '" aria-label="Ruta de ' + esc(p.cliente) + '">' + RUTAS.map(function (x, j) { return '<option value="' + j + '"' + (j === i ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select></li>';
-        }).join('') + '</ol>' + (ps.length ? '<details class="p-porque p-chofer"><summary>Mensaje para el repartidor</summary><div class="p-resp"><textarea id="p-ruta-' + i + '" rows="8" aria-label="Mensaje para el repartidor, ' + r + '">' + esc(paraRepartir(r, ps)) + '</textarea>' + enviar('p-ruta-' + i) + '</div></details>' : '') + '</section>';
+        (tarde.length ? '<p class="p-duda">' + tarde.map(function (x) { return esc(x.p.cliente) + ': llegas ' + Math.ceil(x.tarde) + ' min tarde.'; }).join(' ') + (r1.antes ? ' Saliendo a las ' + Logistica.hora(r1.antes) + ' llegas a todos.' : '') + '</p>' : '') + (r1.luego ? '<p class="p-nada">Puedes salir a las ' + Logistica.hora(r1.luego) + ' y llegas igual: el primero aún no recibe.</p>' : '') + (r1.calculada ? Logistica.plano(NAVE, r1.paradas) : '') +
+        '<ol>' + r1.paradas.map(function (x, orden) {
+          var p = x.p, h = SITIO[p.cliente], llega = x.llega === undefined ? '' : aprox(x.llega + x.espera);
+          return '<li><b>' + (orden + 1) + '. ' + esc(p.cliente) + '</b><span>' + (llega ? '<time>' + llega + '</time> · ' : '') + cant(x.bultos, 'caja') + ' · ' + euros(total(p)) + '</span>' + (h && (h[2] || h[3]) ? '<span>Recibe ' + (h[2] && h[3] ? 'de ' + h[2] + ' a ' + h[3] : h[3] ? 'hasta las ' + h[3] : 'desde las ' + h[2]) + (x.espera > 4 ? '. Esperas ' + Math.round(x.espera) + ' min' : '') + '</span>' : '') + '<button type="button" class="enlace-p" data-manda="wa" data-texto="Hola, tu pedido ya está preparado y va en el próximo reparto' + (llega ? ', sobre las ' + llega : '') + '. Un saludo." aria-label="Avisar a ' + esc(p.cliente) + ' por WhatsApp">Avisar</button><select class="sel" data-ruta="' + PEDIDOS.indexOf(p) + '" aria-label="Ruta de ' + esc(p.cliente) + '">' + RUTAS.map(function (y, j) { return '<option value="' + j + '"' + (j === i ? ' selected' : '') + '>' + y + '</option>'; }).join('') + '</select></li>';
+        }).join('') + '</ol>' + (ps.length > 1 ? '<details class="p-porque l-carga"><summary>Cómo cargar la furgoneta</summary><p class="p-nada">Lo último que entregas va primero, al fondo. Lo que pesa, abajo.</p><ol>' + ps.slice().reverse().map(function (p, k) { return '<li><b>' + (k + 1) + '. ' + esc(p.cliente) + '</b><span>' + cant(bultos(p), 'caja') + (k === 0 ? ', al fondo' : k === ps.length - 1 ? ', junto a la puerta' : '') + '</span></li>'; }).join('') + '</ol></details>' : '') +
+        (r1.maps ? '<p class="p-pie"><a class="boton boton--borde boton--chico" href="' + esc(r1.maps[0]) + '" target="_blank" rel="noopener">Abrir en Google Maps</a></p>' : '') +
+        (ps.length ? '<details class="p-porque p-chofer"><summary>Mensaje para el repartidor</summary><div class="p-resp"><textarea id="p-ruta-' + i + '" rows="8" aria-label="Mensaje para el repartidor, ' + r + '">' + esc(paraRepartir(r, ps, r1)) + '</textarea>' + enviar('p-ruta-' + i) + '</div></details>' : '') + '</section>';
     }).join('') + '</div><div class="p-pie"><button type="button" class="boton boton--principal" data-imprime>Imprimir las rutas</button></div>';
   }
   // Si un producto sale en dos líneas del pedido, el repartidor lo ve sumado
@@ -481,13 +495,36 @@
     p.lineas.forEach(function (l) { var k = l.producto.codigo + l.unidad; if (!t[k]) r.push(t[k] = { p: l.producto, u: l.unidad, n: 0 }); t[k].n += l.cantidad; });
     return r;
   }
-  function paraRepartir(r, ps) {
-    return 'Ruta ' + r + '\n' + ps.map(function (p, i) {
-      return '\n' + (i + 1) + '. ' + p.cliente + (NOTAS[p.cliente] ? '\n' + NOTAS[p.cliente] : '') + '\n' + juntas(p).map(function (l) { return '- ' + cant(l.n, l.u) + ' de ' + l.p.corto; }).join('\n');
+  function aprox(m) { return Logistica.hora(Math.round(m / 5) * 5); } // las horas son aproximadas
+  function paraRepartir(r, ps, ruta) {
+    return 'Ruta ' + r + (ruta.calculada ? '\nSalida: ' + SALE : '') + '\n' + ps.map(function (p, i) {
+      var x = ruta.paradas[i];
+      return '\n' + (i + 1) + '. ' + p.cliente + (x.llega === undefined ? '' : '\nSobre las ' + aprox(x.llega + x.espera)) + (NOTAS[p.cliente] ? '\n' + NOTAS[p.cliente] : '') + '\n' + juntas(p).map(function (l) { return '- ' + cant(l.n, l.u) + ' de ' + l.p.corto; }).join('\n');
     }).join('\n');
   }
   // Cajas que ocupa un pedido: las botellas sueltas de cada producto llenan otra caja
   function bultos(p) { return p.lineas.reduce(function (n, l) { return n + Math.ceil(cajas(l)); }, 0); }
+
+  // Colocar: lo que más sale, cerca de la salida. Lo que menos, al fondo
+  function vSitios() {
+    var x = Logistica.almacen(PRODUCTOS.map(function (p) { return { codigo: p.codigo, nombre: p.nombre, veces: VECES[p.codigo] || 0, hueco: HUECO[p.codigo] || '' }; }), PASILLOS, HUECOS), pasillos = [];
+    x.huecos.forEach(function (h) { (pasillos[h.pasillo] = pasillos[h.pasillo] || []).push(h); });
+    return pestanas(P_ALM) + '<h1 tabindex="-1">Colocar</h1><p class="p-sub">Lo que más sale, cerca de la salida. Calculado con los pedidos de los últimos 90 días.</p>' +
+      '<div class="p-dos"><section class="p-caja"><h2>Ha llegado mercancía</h2>' + (guardado ? '<p class="p-duda" role="status">' + (guardado.hueco ? 'Guarda ' + esc(prod(guardado.codigo).nombre) + ' en <b>' + guardado.hueco + '</b>. ' + (guardado.nuevo ? 'Es su sitio nuevo.' : 'Lo que ya había, delante: que salga antes.') : 'No queda ningún hueco libre.') + '</p>' : '') +
+      '<label class="l-campo">Producto<select class="sel" id="p-llega">' + PRODUCTOS.map(function (p) { return '<option value="' + p.codigo + '"' + ((guardado ? guardado.codigo : '4018') === p.codigo ? ' selected' : '') + '>' + esc(p.nombre) + '</option>'; }).join('') + '</select></label><label class="l-campo">Cajas<input id="p-llegan" type="number" min="1" max="999" value="10"></label><p class="p-pie"><button type="button" class="boton boton--principal" data-llega>Dime dónde va</button></p></section>' +
+      '<section class="p-caja"><h2>Cambios que compensan</h2>' + (x.cambios.length ? '<p class="p-nada">Haciéndolos todos andas un ' + x.menos + ' % menos al preparar, según lo que sale cada producto de este ejemplo.</p><ol class="l-cambios">' + x.cambios.map(function (c) { return '<li><span><b>' + esc(c.nombre) + '</b><small>De ' + c.de + ' a ' + c.a + '. Sale en ' + varios(c.veces, 'pedido', 'pedidos') + (c.por ? '. A ' + c.de + ' va ' + esc(c.por.nombre) + ', que sale en ' + c.por.veces : '') + '.</small></span><button type="button" class="boton boton--borde boton--chico" data-ubica="' + c.codigo + '" data-hueco="' + c.a + '" aria-label="Hecho: ' + esc(c.nombre) + ' en ' + c.a + '">Hecho</button></li>'; }).join('') + '</ol>' : '<p class="p-nada">Ninguno. Lo que más sale ya está cerca.</p>') + '</section></div>' +
+      '<section class="p-caja l-todo"><h2>El almacén</h2><p class="l-leyenda"><span class="l-A">A: sale mucho</span><span class="l-B">B: sale algo</span><span class="l-C">C: sale poco</span></p><p class="p-nada">La salida está junto al hueco 1 del pasillo A.</p><div class="l-nave" tabindex="0" role="region" aria-label="Plano del almacén">' + pasillos.map(function (hs, i) {
+        return '<div><h3>Pasillo ' + String.fromCharCode(65 + i) + '</h3><ol>' + hs.sort(function (a, b) { return a.hueco < b.hueco ? -1 : 1; }).map(function (h) { var p = x.en[h.hueco]; return '<li class="l-' + (p ? p.clase : 'libre') + '"><b>' + h.hueco + '</b><span>' + (p ? esc(prod(p.codigo).corto || p.nombre) : 'Libre') + '</span></li>'; }).join('') + '</ol></div>';
+      }).join('') + '</div></section>';
+  }
+  function llega() {
+    var c = $('#p-llega').value, n = Math.max(1, Math.min(999, +$('#p-llegan').value || 1)), nuevo = !HUECO[c];
+    if (nuevo) HUECO[c] = Logistica.almacen(PRODUCTOS.map(function (p) { return { codigo: p.codigo, nombre: p.nombre, veces: VECES[p.codigo] || 0, hueco: HUECO[p.codigo] || '' }; }), PASILLOS, HUECOS).sitios[c] || '';
+    if (c in STOCK) STOCK[c] += n;
+    guardado = { codigo: c, hueco: HUECO[c], nuevo: nuevo }; pinta('[data-llega]'); voz(HUECO[c] ? 'Guárdalo en ' + HUECO[c] + '.' : 'No queda hueco libre.');
+  }
+  // Pone un producto en un hueco. Si está ocupado, los dos se cambian el sitio
+  function ubica(c, h) { Object.keys(HUECO).forEach(function (k) { if (HUECO[k] === h && k !== c) HUECO[k] = HUECO[c]; }); HUECO[c] = h; guardado = null; pinta('[data-ubica], h1'); voz('Cambiado.'); }
 
   // Suma lo aprobado, producto a producto
   function hoja() {
@@ -496,15 +533,16 @@
       var k = l.producto.codigo + l.unidad; t[k] = t[k] || { k: k, p: l.producto, u: l.unidad, n: 0, de: {} };
       t[k].n += l.cantidad; t[k].de[p.cliente] = (t[k].de[p.cliente] || 0) + l.cantidad;
     }); });
-    return Object.keys(t).sort().map(function (k) { return t[k]; });
+    // En el orden en que se recorren los pasillos
+    return Object.keys(t).sort().map(function (k) { return t[k]; }).sort(function (a, b) { return Logistica.lejos(HUECO[a.p.codigo]) - Logistica.lejos(HUECO[b.p.codigo]); });
   }
   function vAlmacen() {
     var f = hoja(), n = de('aprobado').length;
     if (!f.length) return pestanas(P_ALM) + '<h1 tabindex="-1">Almacén</h1><p class="p-sub">Aquí se junta lo que hay que preparar de todos los pedidos aprobados.</p><div class="p-vacio"><p>Aún no has aprobado ninguno.</p><button type="button" class="boton boton--principal" data-siguiente>Revisar pedidos</button></div>';
     var pocos = Object.keys(STOCK).filter(function (c) { return quedan(c) <= 4; });
-    return pestanas(P_ALM) + '<h1 tabindex="-1">Almacén</h1><p class="p-sub">' + varios(n, 'pedido aprobado', 'pedidos aprobados') + ', todo sumado para preparar de una vez.</p>' +
-      '<table class="p-tabla"><thead><tr><th scope="col"><span class="solo-lector">Hecho</span></th><th scope="col">Código</th><th scope="col">Producto</th><th scope="col">Total</th><th scope="col">Para quién</th></tr></thead><tbody>' + f.map(function (x) {
-        return '<tr><td><input type="checkbox" data-hecho="' + x.k + '" aria-label="' + esc(x.p.nombre) + ' preparado"' + (preparado[x.k] ? ' checked' : '') + '></td><td class="p-cod">' + x.p.codigo + '</td><td><b>' + esc(x.p.nombre) + '</b></td><td class="p-cant">' + cant(x.n, x.u) + '</td><td>' + esc(Object.keys(x.de).map(function (c) { return c + ' (' + num(x.de[c]) + ')'; }).join(', ')) + '</td></tr>';
+    return pestanas(P_ALM) + '<h1 tabindex="-1">Almacén</h1><p class="p-sub">' + varios(n, 'pedido aprobado', 'pedidos aprobados') + ', todo sumado y en el orden de los pasillos.</p>' +
+      '<table class="p-tabla"><thead><tr><th scope="col"><span class="solo-lector">Hecho</span></th><th scope="col">Hueco y producto</th><th scope="col">Total</th><th scope="col">Para quién</th></tr></thead><tbody>' + f.map(function (x) {
+        return '<tr><td><input type="checkbox" data-hecho="' + x.k + '" aria-label="' + esc(x.p.nombre) + ' preparado"' + (preparado[x.k] ? ' checked' : '') + '></td><td><em class="l-hueco">' + (HUECO[x.p.codigo] || '—') + '</em> <b>' + esc(x.p.nombre) + '</b></td><td class="p-cant">' + cant(x.n, x.u) + '</td><td>' + esc(Object.keys(x.de).map(function (c) { return c + ' (' + num(x.de[c]) + ')'; }).join(', ')) + '</td></tr>';
       }).join('') + '</tbody></table>' +
       (pocos.length ? '<section class="p-caja p-pocos"><h2>Toca reponer</h2><p>' + pocos.map(function (c) { var q = Math.floor(quedan(c)); return esc(prod(c).nombre) + ' (' + (q === 1 ? 'queda 1 caja' : q ? 'quedan ' + q + ' cajas' : 'agotado') + ')'; }).join(', ') + '.</p><div class="p-resp"><label for="p-prov">Pedido para tu proveedor</label><textarea id="p-prov" rows="6">Hola, ¿me puedes servir esto?\n' + pocos.map(function (c) { return '- ' + cant(HASTA - Math.floor(quedan(c)), 'caja') + ' de ' + esc(prod(c).nombre); }).join('\n') + '\n\nGracias.</textarea>' + enviar('p-prov') + '<p><span>Repone hasta ' + HASTA + ' cajas. Cámbialo si quieres.</span></p></div></section>' : '') +
       '<div class="p-pie"><button type="button" class="boton boton--principal" data-imprime>Imprimir la hoja</button><button type="button" class="boton boton--borde" data-vista="rutas">Ver las rutas</button><button type="button" class="boton boton--borde" data-csv="todos">Descargar todo para tu programa</button></div>';
@@ -549,7 +587,7 @@
     var n = de('nuevo').length, c = $('.p-menu [data-vista=pedidos] i');
     c.textContent = n || ''; c.hidden = !n;
     if (window.speechSynthesis) speechSynthesis.cancel();
-    $('.p-vista').innerHTML = (vista === 'pedidos' || vista === 'registro' ? '' : deshacer()) + { hoy: vHoy, repaso: vRepaso, registro: vRegistro, nuevo: vNuevo, pedidos: vPedidos, clientes: vClientes, mes: vMes, cobros: vCobros, almacen: vAlmacen, rutas: vRutas, producto: vProducto }[vista]();
+    $('.p-vista').innerHTML = (vista === 'pedidos' || vista === 'registro' ? '' : deshacer()) + { hoy: vHoy, repaso: vRepaso, registro: vRegistro, nuevo: vNuevo, pedidos: vPedidos, clientes: vClientes, mes: vMes, cobros: vCobros, almacen: vAlmacen, rutas: vRutas, sitios: vSitios, producto: vProducto }[vista]();
     guarda();
     var m = $('.p-dice mark'); if (m) m.parentNode.scrollTop = m.offsetTop - m.parentNode.offsetTop - 40;
     if (foco) { var e = $('.p-vista ' + foco) || $('.p-vista h1'); e.focus({ preventScroll: true }); }
@@ -698,6 +736,8 @@
       p.borrador = respuesta(p); p.estado = 'aprobado'; nota('Pedido aprobado'); voz('Pedido aprobado.'); pinta('[data-siguiente], .p-vista footer [data-vista]'); arriba('.p-pedido');
     }
     else if ('copia' in d) copia(d.copia, b);
+    else if ('llega' in d) llega();
+    else if ('ubica' in d) ubica(d.ubica, d.hueco);
     else if ('manda' in d) { manda(d.manda, d.texto || document.getElementById(d.id).value); if (avisado(d.id)) pinta('[data-manda=' + d.manda + ']'); }
     else if ('csv' in d) csv(d.csv === 'todos' ? de('aprobado') : [p]);
     else if ('imprime' in d) window.print();

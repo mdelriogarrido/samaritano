@@ -19,6 +19,8 @@ Es el programa que usarán tus clientes. La web (carpeta `web`) es el escaparate
 - Abre WhatsApp o el correo con cada mensaje ya escrito y apunta el día en que escribiste a cada cliente. El último toque, enviar, lo das tú.
 - Prepara el almacén: todo lo del día sumado, en el orden de los pasillos, y lo que hay que pedir a cada proveedor.
 - Calcula cada ruta: el orden de las paradas según las horas a las que recibe cada cliente, la hora aproximada de llegada, cómo cargar la furgoneta y el enlace de Google Maps. Hace falta poner la ubicación del almacén (en Rutas) y la de cada cliente (en su ficha).
+- En cada parada se marca «Entregado» o se escribe qué ha pasado. Queda en el registro.
+- Guarda el lote y la caducidad de lo que llega, avisa con 30 días y dice qué coger antes. Lo que queda de cada lote es un cálculo: supone que sale antes lo que antes caduca.
 - Da sitio a cada producto según lo que sale: lo que más, cerca de la puerta. Dice dónde guardar lo que llega y qué cambios de sitio compensan.
 - Hace el resumen del mes: ventas, margen, lo que más se vende y quién compra menos.
 - Los pedidos aprobados se descargan en un archivo CSV para importarlos en el programa de gestión, con su precio y su día de entrega.

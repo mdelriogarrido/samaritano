@@ -242,9 +242,23 @@ const R = {
   },
   // Da sitio de una vez a todo lo que no lo tiene
   'POST almacen/colocar': (u) => { const s = Object.entries(N.sitios(u.empresa_id).sitios || {}); junto(() => s.forEach(([c, h]) => N.ubica(u.empresa_id, c, h))); return { bien: s.length }; },
-  'POST almacen/recibido': (u, d) => { const n = numero(d.cantidad) || mal('Escribe una cantidad correcta.'), r = haz('UPDATE productos SET stock = round(coalesce(stock, 0) + ?, 4) WHERE empresa_id = ? AND codigo = ?', n, u.empresa_id, String(d.codigo || '')); if (!r.changes) mal('Ese producto no existe.'); anota(u, 'Género recibido: ' + String(n).replace('.', ',') + ' de ' + d.codigo);
+  'POST almacen/recibido': (u, d) => { const n = numero(d.cantidad) || mal('Escribe una cantidad correcta.'), ca = d.caduca ? dia(d.caduca) || mal('La fecha de caducidad no es correcta.') : '', r = haz('UPDATE productos SET stock = round(coalesce(stock, 0) + ?, 4) WHERE empresa_id = ? AND codigo = ?', n, u.empresa_id, String(d.codigo || '')); if (!r.changes) mal('Ese producto no existe.'); anota(u, 'Género recibido: ' + String(n).replace('.', ',') + ' de ' + d.codigo);
+    if (ca) haz('INSERT INTO lotes (empresa_id, codigo, lote, caduca, cantidad) VALUES (?, ?, ?, ?, ?)', u.empresa_id, d.codigo, txt(d.lote, 60), ca, n);
     // Dice dónde guardarlo. Si es la primera vez, le da sitio
     const x = N.sitios(u.empresa_id); if (!x.pasillos) return {}; const p = x.productos.find((y) => y.codigo === d.codigo), h = p.hueco || x.sitios[p.codigo] || ''; if (h && !p.hueco) N.ubica(u.empresa_id, p.codigo, h); return { nombre: p.nombre, hueco: h, nuevo: !p.hueco, lleno: !h }; },
+  // Retirar un lote: se descuenta de las existencias. De paso se olvidan los lotes de ese producto que ya se gastaron
+  'POST lotes/borrar': (u, d) => {
+    const quedan = N.caducan(u.empresa_id), x = quedan.find((y) => y.id === +d.id); if (!x) return {};
+    junto(() => {
+      todos('SELECT id FROM lotes WHERE empresa_id = ? AND codigo = ?', u.empresa_id, x.codigo).filter((l) => l.id === x.id || !quedan.some((y) => y.id === l.id)).forEach((l) => haz('DELETE FROM lotes WHERE id = ?', l.id));
+      haz('UPDATE productos SET stock = round(stock - ?, 4) WHERE empresa_id = ? AND codigo = ?', x.queda, u.empresa_id, x.codigo); anota(u, 'Retirado por caducidad: ' + x.cuanto + ' de ' + x.codigo);
+    }); return {};
+  },
+  // Lo que pasa en cada parada: entregado, entregado con incidencia, no entregado o deshacer
+  'POST entrega': (u, d) => {
+    const ids = Array.isArray(d.pedidos) ? d.pedidos.slice(0, 50) : [], nota = txt(d.incidencia, 300), si = d.entregado ? ahora() : null; if (!ids.length) mal('Falta el pedido.');
+    junto(() => ids.forEach((id) => { const p = suPedido(u, id); if (p.estado !== 'aprobado') mal('Ese pedido no está aprobado.'); haz('UPDATE pedidos SET entregado = ?, incidencia = ? WHERE id = ?', si, nota, p.id); anota(u, nota ? (si ? 'Entregado con incidencia: ' : 'No entregado: ') + nota : si ? 'Entregado' : 'Entrega deshecha', p.id); })); return {};
+  },
   'GET resumen': (u, d) => N.resumen(u.empresa_id, /^20\d\d-(0[1-9]|1[0-2])$/.test(d.mes) ? d.mes : N.hoy().slice(0, 7)),
   'POST alias/borrar': (u, d) => { haz('DELETE FROM alias WHERE id = ? AND cliente_id IN (SELECT id FROM clientes WHERE empresa_id = ?)', +d.id || 0, u.empresa_id); return {}; },
 
@@ -279,7 +293,7 @@ const R = {
     return completo(u, p.id);
   },
   'POST pedido/descartar': (u, d) => { const p = abierto(u, d.id); haz("UPDATE pedidos SET estado = 'descartado' WHERE id = ?", p.id); anota(u, 'Pedido descartado', p.id); return completo(u, p.id); },
-  'POST pedido/reabrir': (u, d) => { const p = suPedido(u, d.id); junto(() => { N.devuelve(u.empresa_id, p.id); haz("UPDATE pedidos SET estado = 'nuevo', exportado = NULL, aprobado = NULL WHERE id = ?", p.id); }); anota(u, p.exportado ? 'Pedido reabierto (ya se había descargado)' : 'Pedido reabierto', p.id); return completo(u, p.id); },
+  'POST pedido/reabrir': (u, d) => { const p = suPedido(u, d.id); junto(() => { N.devuelve(u.empresa_id, p.id); haz("UPDATE pedidos SET estado = 'nuevo', exportado = NULL, aprobado = NULL, entregado = NULL, incidencia = '' WHERE id = ?", p.id); }); anota(u, p.exportado ? 'Pedido reabierto (ya se había descargado)' : 'Pedido reabierto', p.id); return completo(u, p.id); },
   'POST pedido/borrar': (u, d) => { const p = suPedido(u, d.id); haz('DELETE FROM pedidos WHERE id = ?', p.id); anota(u, 'Pedido ' + p.id + ' borrado'); return {}; },
   // Descarga los aprobados que aún no se han descargado, o uno suelto
   'POST exportar': (u, d) => junto(() => {

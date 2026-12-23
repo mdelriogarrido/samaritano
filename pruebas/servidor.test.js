@@ -210,3 +210,18 @@ test('almacén: da sitio, dice dónde guardar y cambia dos productos', async () 
   await n('productos/importar', { texto: CAT2, sustituir: true }); assert.equal((await n('almacen/sitios')).d.productos.find((y) => y.codigo === 'A').hueco, b.hueco); assert.match((await n('almacen/ubicar', { codigo: 'A', hueco: 'Z-99' })).d.error, /hueco/);
   await n('almacen/medidas', { pasillos: 1, huecos: 1 }); assert.equal((await n('almacen/sitios')).d.productos.filter((y) => y.hueco).length, 1); assert.equal((await x('almacen/sitios')).d.pasillos, null);
 });
+
+test('entregas y caducidades', async () => {
+  const n = await empresa(S.base, 'Entregas', 'entregas@ejemplo.es'), x = await empresa(S.base, 'Ajena', 'ajena@ejemplo.es'); await n('productos/importar', { texto: CAT2 });
+  const c = (await n('clientes/guardar', { nombre: 'Bar' })).d.id, ids = []; for (let i = 0; i < 2; i++) { const p = await pedido(n, c, [['A', 1, 'caja']]); ids.push(p.id); await n('pedido/entrega', { id: p.id, entrega: '2027-03-01' }); }
+  assert.match((await n('entrega', { pedidos: ids, entregado: true })).d.error, /no está aprobado/); for (const id of ids) await n('pedido/aprobar', { id });
+  const par = async () => (await n('almacen?dia=2027-03-01')).d.rutas[0].paradas[0]; assert.deepEqual((await par()).pedidos, ids);
+  await n('entrega', { pedidos: [ids[0]], entregado: true }); assert.equal((await par()).entregado, ''); await n('entrega', { pedidos: ids, entregado: true, incidencia: 'Falta una caja' }); let p = await par(); assert.ok(p.entregado); assert.equal(p.incidencia, 'Falta una caja');
+  assert.equal((await x('entrega', { pedidos: ids, entregado: true })).c, 404); await n('entrega', { pedidos: ids }); p = await par(); assert.deepEqual([p.entregado, p.incidencia], ['', '']);
+  await n('entrega', { pedidos: [ids[0]], entregado: true }); await n('pedido/reabrir', { id: ids[0] }); await n('pedido/aprobar', { id: ids[0] }); assert.equal((await par()).entregado, '');
+  await n('productos/guardar', { codigo: 'A', nombre: 'Aceite', unidad: 'caja', stock: '0' });
+  await n('almacen/recibido', { codigo: 'A', cantidad: 5, caduca: HACE(-10), lote: 'L1' }); await n('almacen/recibido', { codigo: 'A', cantidad: 5, caduca: HACE(-20), lote: 'L2' }); await n('almacen/recibido', { codigo: 'A', cantidad: 1, caduca: HACE(-90) });
+  let k = (await n('almacen')).d.caducan; assert.deepEqual(k.map((y) => [y.lote, y.queda, y.dias]), [['L1', 5, 10], ['L2', 5, 20]]);
+  await n('productos/guardar', { codigo: 'A', nombre: 'Aceite', unidad: 'caja', stock: '4' }); k = (await n('almacen')).d.caducan; assert.deepEqual(k.map((y) => [y.lote, y.queda]), [['L2', 3]]); // lo que antes caduca ya ha salido
+  await x('lotes/borrar', { id: k[0].id }); assert.equal((await n('almacen')).d.caducan.length, 1); await n('lotes/borrar', { id: k[0].id }); assert.equal((await n('almacen')).d.caducan.length, 0); assert.equal((await n('productos')).d.find((y) => y.codigo === 'A').stock, 1); assert.match((await n('almacen/recibido', { codigo: 'A', cantidad: 1, caduca: 'ayer' })).d.error, /caducidad/);
+});

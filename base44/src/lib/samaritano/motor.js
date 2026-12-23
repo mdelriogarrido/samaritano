@@ -40,7 +40,7 @@ CREATE TABLE registro (${ID}${EMP}pedido_id INTEGER, quien TEXT NOT NULL, texto 
 CREATE INDEX i1 ON pedidos (cliente_id, estado); CREATE INDEX i2 ON lineas (pedido_id); CREATE INDEX i3 ON facturas (cliente_id); CREATE INDEX i4 ON lineas (codigo);`;
 
 let motor = null; // SQLite se prepara una vez y sirve para todas las peticiones
-const sqlite = (wasm) => (motor ??= initSqlite({ instantiateWasm: (im, ok) => { WebAssembly.instantiate(wasm, im).then((i) => ok(i.exports ? i : i.instance)); return {}; } }));
+const sqlite = () => (motor ??= initSqlite());
 
 // Los campos que no vienen se quedan con el valor de la tabla
 function mete(tabla, x, mas = {}) {
@@ -56,8 +56,8 @@ function foto(ents) { // cómo está todo ahora, para saber luego qué ha cambia
   }); return r;
 }
 // Monta la base en memoria, hace el trabajo de una vez y dice qué hay que guardar
-async function trabaja(wasm, e, docs, f, cambia) {
-  const S = await sqlite(wasm), db = new S.Database();
+async function trabaja(e, docs, f, cambia) {
+  const S = await sqlite(), db = new S.Database();
   try { // desde aquí no hay esperas: otra petición no se puede colar en medio
     D.usa(db); db.exec(ESQUEMA); const cont = e.contadores || {};
     db.exec('BEGIN'); const emp = Object.fromEntries(EMPRESA.map((c) => [c, e[c] ?? (c === 'sale' ? '08:00' : null)]));
@@ -163,32 +163,32 @@ const conLlm = (llm, url) => async (sistema, contenido, esquema) => {
   return typeof r === 'string' ? JSON.parse(r) : r;
 };
 async function nuevoPedido(X, e, u, arma, deFuera) {
-  const { E, wasm } = X;
+  const { E } = X;
   if (await E.Registro.count({ empresa: e.id, cuando: { $gte: ahora().slice(0, 10) }, texto: { $regex: '^Pedido recibido' } }) >= LIMITE_DIA) throw new Fallo(429, 'Has llegado al límite de pedidos de hoy.');
   const [Producto, Cliente] = await Promise.all([E.Producto.filter({ empresa: e.id }, null, TOPE, 0), E.Cliente.filter({ empresa: e.id, ...deFuera }, null, TOPE, 0)]);
-  const { r: [x, p] } = await trabaja(wasm, e, { Producto, Cliente }, () => { const y = arma(u); return [y, prepara(u, y)]; });
+  const { r: [x, p] } = await trabaja(e, { Producto, Cliente }, () => { const y = arma(u); return [y, prepara(u, y)]; });
   let uri = null, url = null;
   if (p.archivo) { if (!e.ia) mal('Para leer fotos y PDF hace falta activar la IA. De momento, escribe o pega el pedido.'); uri = await X.sube(p.archivo, p.tipo); url = await X.firma(uri); }
   const r = await lee({ ...p, otra: e.ia ? conLlm(X.llm, url) : null }), c = x.cliente ? x.cliente.id : null;
   return conCandado(E, e.id, async (e2) => {
     const [Cl, Pe, De] = await Promise.all([c ? E.Cliente.filter({ empresa: e.id, num: c }, null, 1, 0) : [], E.Pedido.filter({ empresa: e.id, cliente_id: c, creado: { $gt: hace(1) } }, '-num', 300, 0), c ? E.Pedido.filter({ empresa: e.id, cliente_id: c, estado: 'aprobado' }, '-num', HISTORIA, 0, LISTA) : []]);
     if (c && !Cl.length) mal('Ese cliente no existe.');
-    const { r: id, o } = await trabaja(wasm, e2, { Cliente: Cl, Pedido: [...Pe, ...De] }, () => guarda(u, x, r, uri, p.tipo), true);
+    const { r: id, o } = await trabaja(e2, { Cliente: Cl, Pedido: [...Pe, ...De] }, () => guarda(u, x, r, uri, p.tipo), true);
     await guardaTodo(E, e2, o); return { id };
   });
 }
 
 async function deEmpresa(X, e, que, d) {
-  const { E, wasm, user } = X, u = { empresa_id: MIO, correo: user.email, empresa: e.nombre, entrada: e.entrada };
-  if (que === 'GET yo') return { ...(await trabaja(wasm, e, {}, () => R['GET yo'](u))).r, ia: !!e.ia, dueno: false, propia: X.esDueno, productos: await E.Producto.count({ empresa: e.id }) };
+  const { E, user } = X, u = { empresa_id: MIO, correo: user.email, empresa: e.nombre, entrada: e.entrada };
+  if (que === 'GET yo') return { ...(await trabaja(e, {}, () => R['GET yo'](u))).r, ia: !!e.ia, dueno: false, propia: X.esDueno, productos: await E.Producto.count({ empresa: e.id }) };
   if (que === 'GET registro') return (await E.Registro.filter({ empresa: e.id }, '-num', 200, 0)).map((x) => ({ pedido_id: x.pedido_id ?? null, quien: x.quien, texto: x.texto, cuando: x.cuando }));
   if (que === 'GET archivo') { const [p] = await E.Pedido.filter({ empresa: e.id, num: +d.id || 0 }, null, 1, 0); if (!p || !p.archivo) throw new Fallo(404, 'No hay archivo.'); return { url: await X.firma(p.archivo) }; }
   if (que === 'POST pedidos') return nuevoPedido(X, e, u, (y) => aMano(y, d), { num: +d.cliente_id || 0 });
   if (!Object.hasOwn(R, que)) throw new Fallo(404, 'Eso no existe.');
   // «exportar» sin nada que descargar o un dato mal puesto salta como error antes de guardar nada
-  if (que.startsWith('GET ')) return (await trabaja(wasm, e, await trae(E, e, que, d), () => R[que](u, d))).r;
+  if (que.startsWith('GET ')) return (await trabaja(e, await trae(E, e, que, d), () => R[que](u, d))).r;
   return conCandado(E, e.id, async (e2) => {
-    const { r, o } = await trabaja(wasm, e2, await trae(E, e2, que, d), () => R[que](u, d), true);
+    const { r, o } = await trabaja(e2, await trae(E, e2, que, d), () => R[que](u, d), true);
     if (que === 'POST clientes/borrar') { // sus pedidos se quedan sin cliente y sus facturas se borran, también lo que no se había cargado
       for (let q; !q || q.has_more;) q = await E.Pedido.updateMany({ empresa: e.id, cliente_id: +d.id }, { $set: { cliente_id: null } });
       await E.Factura.deleteMany({ empresa: e.id, cliente_id: +d.id });
@@ -226,7 +226,7 @@ async function cuerpo(q) {
   try { const d = JSON.parse(t || '{}'); if (d && typeof d === 'object' && !Array.isArray(d)) return d; } catch { /* sigue abajo */ }
   return mal('No entiendo lo que me has enviado.');
 }
-// X: { E: entidades, wasm, user, esDueno, como, llm, sube, firma }
+// X: { E: entidades, user, esDueno, como, llm, sube, firma }
 export const atiende = (X, q, ruta) => responde(async () => {
   const que = q.method + ' ' + ruta, d = q.method === 'POST' ? await cuerpo(q) : Object.fromEntries(new URL(q.url).searchParams), { E, user } = X;
   if (q.method === 'POST' && !/^application\/json\b/.test(q.headers.get('content-type') || '')) throw new Fallo(415, 'Formato no admitido.');

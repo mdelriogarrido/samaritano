@@ -26,9 +26,9 @@ function entidad(ent) {
 }
 let corta = '';
 (async () => {
-  const M = await import(pathToFileURL(path.join(LIB, 'motor.js'))), wasm = await WebAssembly.compile(fs.readFileSync(path.join(LIB, 'sqlite.wasm')));
+  const M = await import(pathToFileURL(path.join(LIB, 'motor.js')));
   const E = {}; fs.readdirSync(path.join(dir, 'base44/entities')).forEach((f) => { const k = f.replace('.jsonc', ''); E[k] = entidad(k); });
-  const base = { E, wasm, llm: async () => { throw new Error('sin IA en las pruebas'); }, sube: async (d, tipo) => { const u = 'privado/' + ++n; archivos.set(u, tipo); return u; }, firma: async (u) => 'https://ejemplo.invalid/' + u };
+  const base = { E, llm: async () => { throw new Error('sin IA en las pruebas'); }, sube: async (d, tipo) => { const u = 'privado/' + ++n; archivos.set(u, tipo); return u; }, firma: async (u) => 'https://ejemplo.invalid/' + u };
   const TIPOS = { html: 'text/html; charset=utf-8', css: 'text/css', js: 'text/javascript', svg: 'image/svg+xml', png: 'image/png', ico: 'image/x-icon', woff2: 'font/woff2', webmanifest: 'application/manifest+json' };
   const s = http.createServer(async (q, r) => {
     const t = []; for await (const c of q) t.push(c); const u = new URL(q.url, 'http://x'), g = /sesion=([^;]+)/.exec(q.headers.cookie || ''), correo = g ? decodeURIComponent(g[1]) : (q.headers.authorization || '').replace('Bearer ', '');

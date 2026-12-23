@@ -28,7 +28,7 @@ Es el programa que usarán tus clientes. La web (carpeta `web`) es el escaparate
 
 - [PENDIENTE] Probarla con la IA de verdad. Las pruebas se han hecho con una IA simulada, porque hace falta tu clave.
 - [PENDIENTE] Que WhatsApp y el correo entren solos. La aplicación ya tiene una dirección de entrada (en Ajustes), pero hay que conectarla con tu cuenta de WhatsApp Business y con tu correo.
-- Los kilómetros y las horas de las rutas se calculan en línea recta con un margen y no cuentan el tráfico. El botón de Google Maps sí da el camino real. Al abrirlo, Google recibe las coordenadas de las paradas.
+- Los kilómetros y las horas de las rutas se calculan en línea recta con un margen y no cuentan el tráfico. El botón de Google Maps sí da el camino real y con tráfico, y funciona también solo con la dirección del cliente. Al abrirlo, Google recibe las coordenadas de las paradas.
 - La colocación cuenta un producto por hueco y no mira el peso ni el tamaño.
 - [PENDIENTE] Los audios. Por ahora hay que escribir o pegar lo que dicen.
 - [PENDIENTE] Adaptar el archivo de pedidos al programa de cada cliente. El de ahora es general.

@@ -21,6 +21,7 @@ test('ruta: respeta la hora aunque dé más vuelta, y dice cuándo salir', () =>
   const r = L.ruta(base, [{ ...b, hasta: 490 }], 480); assert.ok(r.tarde > 0 && r.antes < 480 && !L.recorre(base, [{ ...b, hasta: 490 }], r.antes).tarde);
   const s = L.ruta(base, [a, { id: 'x', lat: null }], 480); assert.equal(s.sin, 1); assert.equal(s.paradas.at(-1).id, 'x'); assert.equal(L.ruta(null, [a], 480).calculada, false);
   const e = L.ruta(base, [{ ...a, desde: 540 }], 480); assert.ok(e.luego > 480); assert.equal(L.recorre(base, [{ ...a, desde: 540 }], e.luego).vuelve, e.vuelve);
+  const d = { direccion: 'Calle Mayor 1, Gandía', lat: null }; assert.match(L.mapas(null, [d, a])[0], /driving&destination=39\.48,-0\.38&waypoints=Calle%20Mayor/); assert.match(L.comoLlegar(d), /destination=Calle%20Mayor%201%2C%20Gand/); assert.deepEqual(L.mapas(base, [{ lat: null }]), []); assert.equal(L.ruta(null, [d], 480).maps.length, 1);
   assert.equal(L.mapas(base, P(9)).length, 1); assert.equal(L.mapas(base, P(12)).length, 2);
 });
 test('almacén: lo que más sale va cerca y no se repite sitio', () => {

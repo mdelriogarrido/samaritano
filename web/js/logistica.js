@@ -76,16 +76,19 @@
   // La ruta entera. mio: respeta el orden en que llegan las paradas. Las que no tienen sitio puesto van al final
   function ruta(base, paradas, sale, mio) {
     var con = paradas.filter(function (p) { return p.lat !== null && p.lat !== undefined; }), sin = paradas.filter(function (p) { return p.lat === null || p.lat === undefined; });
-    if (!base || !con.length) return { calculada: false, paradas: paradas, sin: sin.length };
+    if (!base || !con.length) return { calculada: false, paradas: paradas, sin: sin.length, maps: mapas(base, paradas) };
     var o = mio ? con : ordena(base, con, sale), r = recorre(base, o, sale), a = recorre(base, con, sale), antes = null;
     // Si alguien se queda sin su hora, busca si saliendo antes se llega a todos
     if (r.tarde && !mio) for (var s = sale - 15; s >= 300; s -= 15) { var x = ordena(base, con, s); if (!recorre(base, x, s).tarde) { antes = s; break; } if (con.length > 12 && sale - s >= 60) break; }
-    return { calculada: true, paradas: o.map(function (p, i) { return Object.assign({}, p, r.paradas[i]); }).concat(sin), sin: sin.length, km: r.km, sale: sale, vuelve: r.vuelve, tarde: r.tarde, menos: a.km - r.km, menosTarde: a.tarde - r.tarde, antes: antes, luego: r.paradas[0].espera >= 15 ? sale + Math.floor(r.paradas[0].espera / 5) * 5 : null, maps: mapas(base, o) };
+    return { calculada: true, paradas: o.map(function (p, i) { return Object.assign({}, p, r.paradas[i]); }).concat(sin), sin: sin.length, km: r.km, sale: sale, vuelve: r.vuelve, tarde: r.tarde, menos: a.km - r.km, menosTarde: a.tarde - r.tarde, antes: antes, luego: r.paradas[0].espera >= 15 ? sale + Math.floor(r.paradas[0].espera / 5) * 5 : null, maps: mapas(base, o.concat(sin)) };
   }
-  // Enlaces de Google Maps para conducir. Cada uno admite nueve paradas
+  // Un sitio para Google Maps: las coordenadas o, si no las hay, la dirección
+  function enMapa(x) { return x && x.lat !== null && x.lat !== undefined ? x.lat + ',' + x.lon : x && x.direccion ? encodeURIComponent(x.direccion) : ''; }
+  function comoLlegar(x) { var d = enMapa(x); return d ? 'https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=' + d : ''; }
+  // Enlaces de Google Maps para conducir. Cada uno admite nueve paradas. Sin almacén puesto, sale de donde esté el móvil
   function mapas(base, ps) {
-    var p = [base].concat(ps, base), r = [], c = function (x) { return x.lat + ',' + x.lon; };
-    for (var i = 0; i < p.length - 1; i += 10) { var f = Math.min(i + 10, p.length - 1), m = p.slice(i + 1, f); r.push('https://www.google.com/maps/dir/?api=1&travelmode=driving&origin=' + c(p[i]) + '&destination=' + c(p[f]) + (m.length ? '&waypoints=' + m.map(c).join('%7C') : '')); }
+    var con = ps.map(enMapa).filter(Boolean), p = [enMapa(base)].concat(con, base ? enMapa(base) : []), r = []; if (!con.length) return r;
+    for (var i = 0; i < p.length - 1; i += 10) { var f = Math.min(i + 10, p.length - 1), m = p.slice(i + 1, f); r.push('https://www.google.com/maps/dir/?api=1&travelmode=driving' + (p[i] ? '&origin=' + p[i] : '') + '&destination=' + p[f] + (m.length ? '&waypoints=' + m.join('%7C') : '')); }
     return r;
   }
   // Un plano sencillo: el almacén, las paradas numeradas y el camino. No es un mapa de calles
@@ -139,5 +142,5 @@
   }
   function lejos(hueco) { var m = /^([A-Z])-(\d+)$/.exec(hueco || ''); return m ? (m[1].charCodeAt(0) - 65) * 1000 + +m[2] : 1e6; }
 
-  return { minutos: minutos, hora: hora, punto: punto, km: km, recorre: recorre, ordena: ordena, ruta: ruta, mapas: mapas, plano: plano, huecos: huecos, clases: clases, almacen: almacen, lejos: lejos };
+  return { minutos: minutos, hora: hora, punto: punto, km: km, recorre: recorre, ordena: ordena, ruta: ruta, mapas: mapas, comoLlegar: comoLlegar, plano: plano, huecos: huecos, clases: clases, almacen: almacen, lejos: lejos };
 });

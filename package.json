@@ -1,0 +1,17 @@
+{
+  "name": "samaritano-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Lee pedidos, los deja preparados y los exporta",
+  "main": "servidor.js",
+  "scripts": {
+    "start": "node --no-warnings servidor.js",
+    "test": "node --no-warnings --test pruebas/servidor.test.js"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0"
+  }
+}

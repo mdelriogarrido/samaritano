@@ -1,0 +1,48 @@
+/* Lo propio de la aplicación. El resto viene de estilos.css y panel.css */
+.a-solo { display: block !important; max-width: 440px; padding: 48px 20px; }
+.a-solo h1 { font-size: 1.8rem; }
+.campo-a { display: block; margin-top: 16px; font-weight: 600; }
+.campo-a > :is(input, select, textarea) { display: block; width: 100%; min-height: 48px; margin-top: 6px; padding: 10px 14px; border: 1px solid #8a94a6; border-radius: 10px; background-color: var(--papel); font-weight: 400; }
+.campo-a > select { padding-right: 34px; } .campo-a > textarea { resize: vertical; line-height: 1.5; }
+.campo-a small { display: block; font-weight: 400; color: var(--gris); margin-top: 4px; }
+.a-form .boton[type=submit] { margin-top: 20px; }
+.a-aviso { padding: 12px 16px; margin-bottom: 18px; border-radius: 12px; background: var(--duda-f); color: #693705; }
+.a-ok { background: var(--ok-f); color: #0f5530; }
+.a-cab { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; margin-bottom: 20px; }
+.a-cab .p-sub { margin: 4px 0 0; } .a-cab > div:last-child { display: flex; flex-wrap: wrap; gap: 10px; }
+.a-foto { display: block; max-height: 420px; margin: 0 auto 16px; border-radius: 8px; }
+.a-datos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 0 16px; }
+.a-tabla { overflow-x: auto; } .a-tabla .p-tabla { min-width: 560px; } .a-tabla td:last-child { text-align: right; }
+.a-clave { font: 600 1.15rem ui-monospace, monospace; overflow-wrap: anywhere; }
+.a-correo { color: var(--gris); font-size: .92rem; overflow: hidden; text-overflow: ellipsis; max-width: 220px; }
+.a-mal { color: var(--mal); }
+.a-pie { padding: 0 22px 18px; }
+.p-linea .p-duda { margin-top: 8px; }
+.p-pedido > header .campo-a { margin: 0; flex: 1 1 240px; max-width: 380px; }
+.p-pedido > header { flex-wrap: wrap; }
+@media (max-width: 560px) { .a-tabla .p-tabla { min-width: 0; } .a-correo { display: none; } .a-cab .boton { flex: 1 1 auto; } .a-pie { padding-inline: 16px; } }
+.a-uno { margin-top: 18px; } details.p-caja > summary { cursor: pointer; font-weight: 600; } .a-emp { padding: 16px 18px; } .a-emp .p-nada { margin-top: 2px; }
+.a-dueno { display: block !important; max-width: 1100px; }
+.p-editor .error { grid-column: 1 / -1; } .p-editor option { font-weight: 400; }
+.a-tabla { margin-top: 14px; } .p-caja > .a-clave { margin-top: 12px; }
+@media (max-width: 560px) {
+  .a-tabla .p-tabla tr { display: grid; grid-template-columns: 1fr auto; gap: 2px 14px; }
+  .a-tabla .p-tabla td { padding: 0; min-width: 0; } .a-tabla .p-tabla td:nth-child(1) { grid-area: 1 / 1; color: var(--gris); font-size: .92rem; } .a-tabla .p-tabla td:nth-child(2) { grid-area: 2 / 1; overflow-wrap: anywhere; }
+  .a-tabla .p-tabla td:nth-child(3) { grid-area: 1 / 2; text-align: right; } .a-tabla .p-tabla td:nth-child(4) { grid-area: 2 / 2; text-align: right; } .a-tabla .p-tabla td:nth-child(5) { grid-area: 3 / 1 / auto / 3; }
+}
+/* Precios, cobros, almacén y resumen */
+.a-eur { display: block; font-weight: 400; color: var(--gris); font-size: .9rem; } .a-nota { grid-column: 1 / -1; color: var(--gris); font-size: .92rem; } .a-nota b { font-weight: 550; color: #693705; }
+.p-pedido > header .a-dia { flex: 0 1 170px; } .a-total { text-align: right; } .a-total b { font-size: 1.15rem; margin-left: 8px; }
+.a-suele h3, .p-resp h3 { font-size: 1rem; margin-bottom: 10px; } .a-suele ul { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; } .a-suele .boton { white-space: normal; text-align: left; }
+.a-hay { display: block; color: var(--gris); font-size: .88rem; } .a-poco { color: var(--duda); font-weight: 600; }
+.p-cifras.a-cifras { grid-template-columns: repeat(auto-fit, minmax(min(100%, 130px), 1fr)); } .a-cifras dd small { font-size: .95rem; font-weight: 500; letter-spacing: 0; margin-left: 8px; color: var(--gris); }
+.a-elige { margin: 0; align-items: flex-end; } .a-elige .campo-a, .a-cab .campo-a { margin: 0; } .a-dias { margin: 0 0 16px; align-items: center; color: var(--gris); }
+.a-hoja li { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 14px 18px; } .a-hoja li + li { border-top: 1px solid var(--linea); } .a-hoja small { display: block; color: var(--gris); font-size: .92rem; margin-top: 2px; } .a-hoja strong { white-space: nowrap; font-weight: 600; }
+.a-paradas { list-style: decimal; padding-left: 22px; margin-top: 10px; } .a-paradas li { padding: 9px 0 9px 4px; } .a-paradas span, .a-paradas small { display: block; color: var(--gris); font-size: .94rem; }
+.p-registro li > span { flex: 1; min-width: 0; overflow-wrap: anywhere; } .p-registro li > .a-fin { flex: none; } .p-registro .a-mal { color: var(--mal); }
+.a-llega { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; } .a-llega label { font-size: .88rem; color: var(--gris); } .a-llega input { display: block; width: 84px; min-height: 40px; padding: 6px 10px; border: 1px solid #8a94a6; border-radius: 10px; }
+.a-pista { margin-top: 16px; } .p-caja .a-msj textarea { font-size: .96rem; }
+#cuenta { display: flex; align-items: center; gap: 4px 14px; } #cuenta [aria-current] { font-weight: 600; }
+.p-caja > .p-registro { margin-top: 8px; }
+@media (max-width: 560px) { .a-elige { width: 100%; } .a-elige .campo-a { flex: 1; } .p-pedido > header .a-dia { flex: 1 1 100%; max-width: none; } .p-registro li { flex-wrap: wrap; } .a-llega { width: 100%; } }
+@media print { .a-msj, .a-dias, .a-pista, .a-elige { display: none !important; } .a-hoja li, .a-paradas li { break-inside: avoid; } }

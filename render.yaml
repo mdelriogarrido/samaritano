@@ -1,0 +1,21 @@
+# Receta para Render.com: crea el servidor en Fráncfort, con un disco para guardar los datos
+services:
+  - type: web
+    name: samaritano
+    runtime: docker
+    region: frankfurt
+    plan: starter
+    healthCheckPath: /salud
+    disk:
+      name: datos
+      mountPath: /datos
+      sizeGB: 1
+    envVars:
+      - key: TRAS_PROXY
+        value: "1"
+      - key: DUENO_CORREO
+        sync: false
+      - key: DUENO_CLAVE
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false

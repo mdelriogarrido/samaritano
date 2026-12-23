@@ -6,6 +6,11 @@
   var ausentes = [], cobros = null, alm = null, res = null, diaAlm = '', mesRes = '';
   var CANAL = { mano: 'Añadido a mano', archivo: 'Foto o PDF', WhatsApp: 'WhatsApp', correo: 'Correo' };
 
+  // En Base44 las cuentas las lleva la plataforma: aquí no hay contraseñas, solo el pase que deja al entrar
+  var B44 = 'base44' in document.documentElement.dataset, como = '';
+  function pase() { try { return localStorage.getItem('base44_access_token') || localStorage.getItem('token'); } catch (e) { return null; } }
+  function aEntrar() { location.href = '/login?returnTo=' + encodeURIComponent('/app/' + (compartido ? '?texto=' + encodeURIComponent(compartido.slice(0, 1500)) : '')); }
+
   /* ---------- Ayudas ---------- */
   function esc(t) { return String(t === null || t === undefined ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function $(s) { return raiz.querySelector(s); }
@@ -39,10 +44,12 @@
   function unidades(e) { return '<option value="">Elige</option>' + yo.unidades.map(function (u) { return '<option value="' + u[0] + '"' + (u[0] === e ? ' selected' : '') + '>' + u[1].charAt(0).toUpperCase() + u[1].slice(1) + '</option>'; }).join(''); }
 
   function pide(que, datos) {
-    var get = datos === undefined;
-    return fetch('/api/' + que, get ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(datos) }).then(function (r) {
-      return r.json().then(function (d) {
+    var get = datos === undefined, cab = get ? {} : { 'Content-Type': 'application/json' };
+    if (B44) { if (!pase()) { aEntrar(); return new Promise(function () {}); } cab.Authorization = 'Bearer ' + pase(); if (como) cab['X-Como'] = como; }
+    return fetch((B44 ? '/api/sam/' : '/api/') + que, get ? { headers: cab } : { method: 'POST', headers: cab, body: JSON.stringify(datos) }).then(function (r) {
+      return r.json().catch(function () { throw new Error('Algo ha fallado. Prueba otra vez.'); }).then(function (d) {
         if (r.ok) return d;
+        if (B44 && r.status === 401) { aEntrar(); return new Promise(function () {}); }
         if (r.status === 401 && que !== 'entrar' && que !== 'yo') { yo = null; pinta(); }
         throw new Error(d.error);
       });
@@ -73,10 +80,14 @@
 
   /* ---------- Entrar y contraseña ---------- */
   function vEntrar() {
+    if (B44) return '<h1 tabindex="-1">No he podido abrir tu cuenta</h1><p class="error" role="alert">' + esc(fallo) + '</p><p><button type="button" class="boton boton--principal" data-otra-vez>Probar otra vez</button></p>';
     return '<h1 tabindex="-1">Inicia sesión</h1><form class="a-form" data-f="entrar">' + campo('correo', 'Correo', '', 'type="email" autocomplete="username" required') + campo('clave', 'Contraseña', '', 'type="password" autocomplete="current-password" required') +
       '<p class="error" role="alert"></p><button class="boton boton--principal" type="submit">Entrar</button></form><p class="p-nada">¿No recuerdas la contraseña? Pídele una nueva a quien te dio la cuenta.</p>';
   }
+  var fallo = '';
+  function vSin() { return '<h1 tabindex="-1">Tu cuenta aún no tiene empresa</h1><p class="p-sub">Has entrado con ' + esc(yo.correo) + '.</p><p>Pide a quien te lleva Samaritano que dé acceso a este correo. Si usas otro, sal y entra con él.</p>' + (yo.como ? '<p><button type="button" class="boton boton--borde" data-como="">Volver a las empresas</button></p>' : ''); }
   function fClave(primera) {
+    if (B44) return '<p class="p-nada">Te mandamos un enlace al correo para poner una nueva.</p><p><a class="boton boton--borde boton--chico" href="/forgot-password?returnTo=/app/">Cambiar la contraseña</a></p>';
     return '<form class="a-form" data-f="clave">' + campo('actual', primera ? 'La contraseña que te han dado' : 'Contraseña actual', '', 'type="password" autocomplete="current-password" required') +
       '<label class="campo-a">Contraseña nueva<input name="nueva" type="password" autocomplete="new-password" minlength="10" required><small>Al menos 10 caracteres.</small></label><p class="error" role="alert"></p><button class="boton boton--principal" type="submit">Guardar contraseña</button></form>';
   }
@@ -109,12 +120,14 @@
     return '<li class="p-linea"><span class="p-cod">' + esc(l.codigo || '—') + '</span><span class="p-prod"><b>' + esc(p ? p.nombre : l.codigo ? 'Ya no está en el catálogo' : 'Sin identificar') + '</b><small>«' + esc(l.original) + '»</small></span><span class="p-cant">' + esc(cant(l)) + (l.importe !== null ? '<small class="a-eur">' + euros(l.importe) + '</small>' : '') +
       (abre && !l.duda && editando !== l.id ? '<button type="button" class="enlace-p p-cambia" data-edita="' + l.id + '" aria-label="Cambiar ' + esc(p ? p.nombre : l.original) + '">Cambiar</button>' : '') + '</span>' + (abre && l.duda ? '<p class="p-duda">' + esc(l.duda) + '</p>' : '') + (l.avisos.length || l.tarifa ? '<p class="a-nota">' + l.avisos.map(function (a) { return '<b>' + esc(a) + '</b> '; }).join('') + (l.tarifa ? 'Precio ' + esc(l.tarifa.replace(/^precio /, '')) + '.' : '') + '</p>' : '') + (abre && (l.duda || !p || editando === l.id) ? editor(l) : '') + '</li>';
   }
+  // La foto o el PDF. En Base44 se pide una dirección que caduca
+  function original(p, en) { return B44 ? 'data-original="' + en + '"' : en + '="/api/archivo?id=' + p.id + '"'; }
   function vPedido() {
     var p = pedido, abre = p.estado === 'nuevo', c = clientes.filter(function (x) { return x.id === p.cliente_id; })[0];
     return '<article class="p-pedido"><header><div><h2 tabindex="-1">Pedido ' + p.id + '</h2><p>' + (CANAL[p.canal] || esc(p.canal)) + (p.de ? ' · ' + esc(p.de) : '') + ' · ' + dia(p.creado) + '</p></div>' + chapa({ estado: p.estado, exportado: p.exportado, dudas: dudas(p) }) +
       (abre ? '<label class="campo-a">Cliente<select class="sel" data-cliente-de><option value="">Elige el cliente</option>' + clientes.map(function (x) { return '<option value="' + x.id + '"' + (x.id === p.cliente_id ? ' selected' : '') + '>' + esc(x.nombre) + '</option>'; }).join('') + '</select></label>' : '<p><b>' + esc(c ? c.nombre : 'Sin cliente') + '</b></p>') + (abre ? '<label class="campo-a a-dia">Entrega<input type="date" data-entrega value="' + esc(p.entrega || '') + '"></label>' : p.entrega ? '<p>Entrega: ' + corta(p.entrega) + '</p>' : '') + (c && c.nota ? '<p class="p-notita">Nota: ' + esc(c.nota) + '</p>' : '') + '</header>' +
       (p.aviso ? '<p class="p-duda p-duda--sola">' + esc(p.aviso) + '</p>' : '') + (p.vencido && abre ? '<p class="p-duda p-duda--sola">Debe ' + euros(p.vencido) + ' ya vencidos.</p>' : '') +
-      '<details class="p-original" open><summary>Lo que ha llegado</summary>' + (p.tipo === 'application/pdf' ? '<p class="a-pie"><a href="/api/archivo?id=' + p.id + '" target="_blank" rel="noopener">Abrir el PDF original</a></p>' : p.tipo ? '<a href="/api/archivo?id=' + p.id + '" target="_blank" rel="noopener"><img class="a-foto" src="/api/archivo?id=' + p.id + '" alt="Foto del pedido original"></a>' : '') + '<pre tabindex="0">' + esc(p.texto.replace(/\t/g, '   ')) + '</pre></details>' +
+      '<details class="p-original" open><summary>Lo que ha llegado</summary>' + (p.tipo === 'application/pdf' ? '<p class="a-pie"><a ' + original(p, 'href') + ' target="_blank" rel="noopener">Abrir el PDF original</a></p>' : p.tipo ? '<a ' + original(p, 'href') + ' target="_blank" rel="noopener"><img class="a-foto" ' + original(p, 'src') + ' alt="Foto del pedido original"></a>' : '') + '<pre tabindex="0">' + esc(p.texto.replace(/\t/g, '   ')) + '</pre></details>' +
       '<ul class="p-lineas">' + p.lineas.map(vLinea).join('') + '</ul>' + (abre ? '<div class="p-otro">' + (editando === 'mas' ? editor(null) : '<button type="button" class="enlace-p" data-edita="mas">Añadir un producto</button>') + '</div>' : '') +
       (p.habituales.length ? '<div class="p-resp a-suele"><h3>Otras veces pide</h3><ul>' + p.habituales.map(function (h) { return '<li><button type="button" class="boton boton--borde boton--chico" data-suele="' + esc(h.codigo) + '" data-n="' + h.cantidad + '" data-u="' + h.unidad + '">Añadir ' + esc(cant(h) + ' de ' + (prod(h.codigo) || { nombre: h.codigo }).nombre) + '</button></li>'; }).join('') + '</ul></div>' : '') +
       '<p class="p-resp a-total">' + (p.total === null ? 'Sin total: hay líneas sin precio.' : 'Total sin IVA <b>' + euros(p.total) + '</b>') + '</p>' + (p.estado === 'descartado' ? '' : mensaje('Respuesta para el cliente', p.respuesta, { tel: (p.canal === 'WhatsApp' && p.de) || (c && c.telefono), mail: (p.canal === 'correo' && p.de) || (c && c.correo), canal: p.canal, que: 'pedido', id: p.id, dia: p.respondido })) +
@@ -229,12 +242,22 @@
 
   /* ---------- Ajustes, registro y dueño ---------- */
   function vAjustes() {
-    var dir = location.origin + '/entrada/' + yo.entrada;
+    var dir = location.origin + (B44 ? '/api' : '') + '/entrada/' + yo.entrada;
     return '<h1 tabindex="-1">Ajustes</h1><p class="p-sub">' + esc(yo.empresa) + '</p><div class="p-dos"><section class="p-caja"><h2>Cambiar la contraseña</h2>' + fClave() + '</section><section class="p-caja"><h2>Entrada automática</h2><p class="p-nada">Otro programa puede mandar aquí los pedidos que llegan por WhatsApp o correo. Quien tenga esta dirección puede meter pedidos: no la compartas.</p><p class="a-clave">' + esc(dir) + '</p><div class="p-pie"><button type="button" class="boton boton--borde boton--chico" data-nueva-entrada>Cambiar la dirección</button></div></section></div>' +
       '<section class="p-caja a-uno"><h2>Registro</h2><ol class="p-registro" data-registro><li>Cargando…</li></ol></section>';
   }
   var empresas = [], clave = null;
+  function vDuenoB44() {
+    var dir = location.origin + '/app/';
+    return '<h1 tabindex="-1">Empresas</h1><p class="p-sub">Da de alta a tus clientes. Cada empresa solo ve lo suyo.</p>' + (yo.propia ? '<p><button type="button" class="boton boton--borde" data-como="empresa">Abrir mi empresa</button></p>' : '<p class="p-nada">Para probarla tú, crea una empresa con tu propio correo: ' + esc(yo.correo) + '.</p>') +
+      (clave ? '<div class="a-aviso a-ok" role="status"><p>Ya tiene acceso ' + esc(clave.correo) + '. Mándale este mensaje: aún no se le ha avisado.</p></div>' + mensaje('Mensaje para tu cliente', 'Hola, ya tienes tu cuenta de Samaritano.\n\n1. Entra en ' + dir + '\n2. Pulsa «Crear cuenta» y usa este correo: ' + clave.correo + '\n3. Te llegará un código al correo para confirmarlo.\n\nUn saludo.', { mail: clave.correo, dia: null }) : '') +
+      '<p class="error" role="alert"></p><div class="p-dos"><section class="p-caja"><h2>Dar acceso</h2><form class="a-form" data-f="empresa"><label class="campo-a">Empresa<select class="sel" name="empresa_id"><option value="">Empresa nueva</option>' + empresas.map(function (e) { return '<option value="' + e.id + '">' + esc(e.nombre) + '</option>'; }).join('') + '</select></label><div data-nombre>' + campo('nombre', 'Nombre de la empresa', '', 'maxlength="120"') + '</div>' + campo('correo', 'Correo de quien entra', '', 'type="email" required') + '<p class="error" role="alert"></p><button class="boton boton--principal" type="submit">Dar acceso</button></form></section>' +
+      '<section class="p-caja"><h2>Lectura con IA</h2><p class="p-nada">Sin IA, los pedidos escritos se leen con reglas sencillas. Con IA también se leen fotos y PDF, y se entienden mejor los mensajes. Cada lectura gasta créditos de tu cuenta de Base44, por eso está apagada hasta que la enciendas en cada empresa.</p></section></div><ul class="p-lista a-uno">' +
+      empresas.map(function (e) { return '<li class="a-emp"><b>' + esc(e.nombre) + '</b> ' + (e.activa ? '' : '<span class="estado estado--no">Parada</span>') + '<p class="p-nada">' + e.mes + ' pedidos este mes, ' + e.pedidos + ' en total. IA ' + (e.ia ? 'encendida' : 'apagada') + '.</p>' + (e.usuarios || '').split(', ').filter(Boolean).map(function (c) { return '<p>' + esc(c) + ' <button type="button" class="enlace-p" data-borra="empresas/quitar" data-correo="' + esc(c) + '">Quitar el acceso</button></p>'; }).join('') +
+        '<button type="button" class="enlace-p" data-ia="' + e.id + '" data-si="' + (e.ia ? '' : 1) + '">' + (e.ia ? 'Apagar la IA' : 'Encender la IA') + '</button> <button type="button" class="enlace-p" data-activa="' + e.id + '" data-si="' + (e.activa ? '' : 1) + '">' + (e.activa ? 'Parar la empresa' : 'Volver a activar') + '</button></li>'; }).join('') + '</ul>';
+  }
   function vDueno() {
+    if (B44) return vDuenoB44();
     return '<h1 tabindex="-1">Empresas</h1><p class="p-sub">Da de alta a tus clientes. Cada empresa solo ve lo suyo.</p>' + (clave ? '<div class="a-aviso a-ok" role="status"><p>Dale estos datos a ' + esc(clave.correo) + '. La contraseña solo se ve ahora y tendrá que cambiarla al entrar.</p><p class="a-clave">' + esc(clave.clave) + '</p></div>' : '') +
       '<div class="p-dos"><section class="p-caja"><h2>Nueva cuenta</h2><form class="a-form" data-f="empresa"><label class="campo-a">Empresa<select class="sel" name="empresa_id"><option value="">Empresa nueva</option>' + empresas.map(function (e) { return '<option value="' + e.id + '">' + esc(e.nombre) + '</option>'; }).join('') + '</select></label><div data-nombre>' + campo('nombre', 'Nombre de la empresa', '', 'maxlength="120"') + '</div>' + campo('correo', 'Correo de quien entra', '', 'type="email" required') + '<p class="error" role="alert"></p><button class="boton boton--principal" type="submit">Crear cuenta</button></form></section>' +
       '<section class="p-caja"><h2>Tu contraseña</h2>' + fClave() + '</section></div><ul class="p-lista a-uno">' + empresas.map(function (e) { return '<li class="a-emp"><b>' + esc(e.nombre) + '</b> ' + (e.activa ? '' : '<span class="estado estado--no">Parada</span>') + '<p class="p-nada">' + e.mes + ' pedidos este mes, ' + e.pedidos + ' en total</p>' + (e.usuarios || '').split(', ').filter(Boolean).map(function (c) { return '<p>' + esc(c) + ' <button type="button" class="enlace-p" data-otra="' + esc(c) + '">Dar otra contraseña</button></p>'; }).join('') + '<button type="button" class="enlace-p" data-activa="' + e.id + '" data-si="' + (e.activa ? '' : 1) + '">' + (e.activa ? 'Parar el acceso' : 'Volver a activar') + '</button></li>'; }).join('') + '</ul>';
@@ -243,19 +266,21 @@
   /* ---------- Pintar ---------- */
   var MENU = [['pedidos', 'Pedidos', '<path d="M4 13h4l2 3h4l2-3h4"/><path d="M4 13v6h16v-6l-3-8H7Z"/>'], ['clientes', 'Clientes', '<circle cx="9" cy="8" r="3.500"/><path d="M3 20c0-4 2.500-6 6-6s6 2 6 6M16 5a3.500 3.500 0 0 1 0 6.500M17.500 14.500c2.300.7 3.500 2.600 3.500 5.500"/>'], ['cobros', 'Cobros', '<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.500"/>'], ['almacen', 'Almacén', '<path d="M3 20V9l9-5 9 5v11M7 20v-8h10v8M7 16h10"/>'], ['catalogo', 'Catálogo', '<path d="M5 4h14v16H5Z"/><path d="M9 9h6M9 13h6"/>']];
   function pinta(foco) {
-    cuenta.innerHTML = yo ? '<span class="a-correo">' + esc(yo.correo) + '</span>' + (yo.cambiar || yo.dueno ? '' : '<button type="button" class="enlace-p" data-v="ajustes"' + (vista === 'ajustes' ? ' aria-current="page"' : '') + '>Ajustes</button>') + '<button type="button" class="enlace-p" data-salir>Salir</button>' : '';
-    var solo = !yo || yo.cambiar; raiz.classList.toggle('a-solo', solo); raiz.classList.toggle('a-dueno', !solo && yo.dueno);
+    cuenta.innerHTML = yo ? '<span class="a-correo">' + esc(yo.correo) + '</span>' + (yo.propia && !yo.dueno ? '<button type="button" class="enlace-p" data-como="">Empresas</button>' : '') + (yo.cambiar || yo.dueno || yo.sin ? '' : '<button type="button" class="enlace-p" data-v="ajustes"' + (vista === 'ajustes' ? ' aria-current="page"' : '') + '>Ajustes</button>') + '<button type="button" class="enlace-p" data-salir>Salir</button>' : '';
+    var solo = !yo || yo.cambiar || yo.sin; raiz.classList.toggle('a-solo', solo); raiz.classList.toggle('a-dueno', !solo && yo.dueno);
     if (!yo) raiz.innerHTML = '<div id="vista">' + vEntrar() + '</div>';
+    else if (yo.sin) raiz.innerHTML = '<div id="vista">' + vSin() + '</div>';
     else if (yo.cambiar) raiz.innerHTML = '<div id="vista"><h1 tabindex="-1">Pon tu contraseña</h1><p class="p-sub">Es la primera vez que entras. Elige una que solo sepas tú.</p>' + fClave(1) + '</div>';
     else if (yo.dueno) raiz.innerHTML = '<div class="p-vista" id="vista">' + vDueno() + '</div>';
     else raiz.innerHTML = '<nav class="p-menu" aria-label="Principal">' + MENU.map(function (m) { var n = m[0] === 'pedidos' ? pedidos.filter(function (p) { return p.estado === 'nuevo'; }).length : 0; return '<button type="button" data-v="' + m[0] + '"' + ((({ nuevo: 'pedidos', resumen: 'pedidos', ausentes: 'clientes', rutas: 'almacen', reponer: 'almacen', sitios: 'almacen' })[vista] || vista) === m[0] ? ' aria-current="page"' : '') + '><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + m[2] + '</svg>' + m[1] + (n ? '<i>' + n + '</i>' : '') + '</button>'; }).join('') + '</nav><div class="p-vista" id="vista">' + { pedidos: vPedidos, nuevo: vNuevo, clientes: vClientes, catalogo: vCatalogo, ajustes: vAjustes, ausentes: vAusentes, cobros: vCobros, almacen: vAlmacen, rutas: vRutas, reponer: vReponer, sitios: vSitios, resumen: vResumen }[vista]() + '</div>';
     raiz.querySelectorAll('[data-ancho]').forEach(function (i) { i.style.setProperty('--v', i.dataset.ancho + '%'); });
+    var or = raiz.querySelectorAll('[data-original]'); if (or.length) pide('archivo?id=' + pedido.id).then(function (d) { or.forEach(function (x) { x[x.dataset.original] = d.url; }); }).catch(error);
     if (foco) { var e = $(foco) || $('h1'); e.focus({ preventScroll: true }); if (foco !== 'h1') e.scrollIntoView({ block: 'nearest' }); }
     if (yo && !solo && !yo.dueno && vista === 'ajustes') pide('registro').then(function (r) { var o = $('[data-registro]'); if (o) o.innerHTML = r.length ? r.map(function (x) { return '<li><time>' + dia(x.cuando) + '</time><span><b>' + esc(x.texto) + '</b>' + (x.pedido_id ? 'Pedido ' + x.pedido_id + ' · ' : '') + esc(x.quien) + '</span></li>'; }).join('') : '<li>Aún nada.</li>'; }).catch(error);
   }
   function carga() {
     return pide('yo').then(function (d) {
-      yo = d; if (yo.cambiar) return null;
+      yo = d; yo.como = como; if (yo.cambiar || yo.sin) return null;
       if (yo.dueno) return pide('empresas').then(function (e) { empresas = e; });
       return Promise.all([pide('productos'), pide('clientes'), pide('pedidos'), vista === 'cobros' ? pide('cobros') : cobros, /^(almacen|rutas|reponer)$/.test(vista) ? pide('almacen?dia=' + diaAlm + (miOrden ? '&mio=1' : '')) : vista === 'sitios' ? pide('almacen/sitios').then(function (x) { sit = x; return alm; }) : alm, vista === 'resumen' ? pide('resumen?mes=' + mesRes) : res, vista === 'ausentes' ? pide('clientes/sin-pedir') : ausentes]).then(function (r) {
         productos = r[0]; clientes = r[1]; pedidos = r[2]; cobros = r[3]; alm = r[4]; res = r[5]; ausentes = r[6]; if (alm) diaAlm = alm.dia; if (cliente) cliente = clientes.filter(function (c) { return c.id === cliente.id; })[0] || null; });
@@ -295,7 +320,7 @@
     llega: function (d) { return pide('almacen/recibido', d).then(function (r) { guardado = r; return refresca('h1'); }).then(function () { window.scrollTo(0, 0); }); },
     incidencia: function (d, f) { return pide('entrega', { pedidos: f.dataset.pedidos.split(','), incidencia: d.incidencia, entregado: d.entregado === 'on' }).then(function () { return refresca('h1'); }).then(function () { voz('Guardado.'); }); },
     recibido: function (d, f) { return pide('almacen/recibido', { codigo: f.dataset.codigo, cantidad: d.cantidad }).then(function (r) { return refresca('h1').then(function () { var p = document.createElement('p'); p.className = 'a-aviso a-ok'; p.textContent = r.hueco ? 'Existencias al día. Guarda ' + r.nombre + ' en ' + r.hueco + '.' : r.lleno ? 'Existencias al día. No queda hueco libre para ' + r.nombre + '.' : 'Existencias al día.'; $('.a-cab').after(p); voz(p.textContent); }); }); },
-    empresa: function (d) { return pide('empresas', d).then(function (r) { clave = r; return refresca('h1'); }); }
+    empresa: function (d) { return pide('empresas', d).then(function (r) { clave = r; return refresca('h1'); }).then(function () { window.scrollTo(0, 0); }); }
   };
   // Si la pantalla nueva no llega a cargar, te quedas donde estabas
   function ir(b, v) { var antes = vista; vista = v; guardado = null; editando = null; filtro = ''; ocupado(b, '', function () { return refresca('h1').then(function () { window.scrollTo(0, 0); }, function (e) { vista = antes; throw e; }); }); }
@@ -309,6 +334,10 @@
     var b = ev.target.closest('button'); if (!b || b.type === 'submit') return; var d = b.dataset;
     var e = $('.error'); if (e) e.textContent = '';
     if ('v' in d) ir(b, d.v);
+    else if ('salir' in d && B44) { try { localStorage.removeItem('base44_access_token'); localStorage.removeItem('token'); } catch (x) { /* sigue */ } location.href = '/api/apps/auth/logout?from_url=' + encodeURIComponent(location.origin + '/'); }
+    else if ('otraVez' in d) location.reload();
+    else if ('como' in d) { como = d.como; clave = null; vista = 'pedidos'; pedido = cliente = null; ocupado(b, '', function () { return refresca('h1'); }); }
+    else if ('ia' in d) ocupado(b, '', function () { return pide('empresas/ia', { id: d.ia, ia: !!d.si }).then(function () { return refresca('h1'); }); });
     else if ('salir' in d) pide('salir', {}).catch(function () {}).then(function () { yo = pedido = cliente = clave = cobros = alm = res = sit = guardado = null; miOrden = false; ausentes = []; diaAlm = mesRes = ''; vista = 'pedidos'; editando = null; productos = []; clientes = []; pedidos = []; empresas = []; pinta('h1'); });
     else if ('pedido' in d) ocupado(b, '', function () { return pide('pedido?id=' + d.pedido).then(function (p) { return pon(p); }); });
     else if ('edita' in d) { editando = d.edita === 'mas' ? 'mas' : +d.edita; pinta(d.edita === 'mas' ? '.p-otro select' : '.p-editor[data-id="' + d.edita + '"] input'); }
@@ -348,7 +377,7 @@
       if (!d.seguro) { d.seguro = 1; b.textContent = 'borra' in d ? 'Pulsa otra vez para borrar' : 'La de ahora dejará de valer. Pulsa otra vez'; b.removeAttribute('aria-label'); return; }
       ocupado(b, '', function () {
         if (!('borra' in d)) return pide('entrada/nueva', {}).then(function () { return refresca('h1'); });
-        return pide(d.borra, { id: d.id, codigo: d.codigo }).then(function () { if (d.borra === 'pedido/borrar') pedido = null; if (d.borra === 'clientes/borrar') cliente = null; return refresca('h1'); });
+        return pide(d.borra, { id: d.id, codigo: d.codigo, correo: d.correo }).then(function () { if (d.borra === 'pedido/borrar') pedido = null; if (d.borra === 'clientes/borrar') cliente = null; return refresca('h1'); });
       });
     }
     else if ('otra' in d) ocupado(b, '', function () { return pide('empresas/clave', { correo: d.otra }).then(function (r) { clave = r; pinta('h1'); window.scrollTo(0, 0); }); });
@@ -367,13 +396,13 @@
   });
   // Si llegan pedidos solos, la lista se pone al día sin interrumpir lo que estás haciendo
   setInterval(function () {
-    if (!yo || yo.cambiar || yo.dueno || vista !== 'pedidos' || document.hidden || editando || $('.p-editor')) return;
+    if (!yo || yo.cambiar || yo.sin || yo.dueno || vista !== 'pedidos' || document.hidden || editando || $('.p-editor')) return;
     var antes = JSON.stringify(pedidos), a = document.activeElement;
     if (a && /^(SELECT|INPUT|TEXTAREA)$/.test(a.tagName)) return;
     pide('pedidos').then(function (p) { if (JSON.stringify(p) !== antes && vista === 'pedidos' && !$('.p-editor')) { pedidos = p; pinta(); voz('La lista de pedidos ha cambiado.'); } }).catch(function () {});
   }, 30000);
 
   var q = new URLSearchParams(location.search).get('texto');
-  if (q) { compartido = q.slice(0, 20000); history.replaceState(null, '', '/'); vista = 'nuevo'; }
-  carga().then(function () { pinta(); }, function () { yo = null; pinta(); });
+  if (q) { compartido = q.slice(0, 20000); history.replaceState(null, '', location.pathname); vista = 'nuevo'; }
+  carga().then(function () { pinta(); }, function (e) { yo = null; fallo = e.message; pinta(); });
 })();

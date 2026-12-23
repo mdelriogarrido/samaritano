@@ -1,0 +1,124 @@
+{
+  "name": "Pedido",
+  "type": "object",
+  "properties": {
+    "empresa": {
+      "type": "string"
+    },
+    "canal": {
+      "type": "string"
+    },
+    "de": {
+      "type": "string"
+    },
+    "texto": {
+      "type": "string"
+    },
+    "estado": {
+      "type": "string"
+    },
+    "lector": {
+      "type": "string"
+    },
+    "aviso": {
+      "type": "string"
+    },
+    "archivo": {
+      "type": "string"
+    },
+    "tipo": {
+      "type": "string"
+    },
+    "creado": {
+      "type": "string"
+    },
+    "exportado": {
+      "type": "string"
+    },
+    "entrega": {
+      "type": "string"
+    },
+    "aprobado": {
+      "type": "string"
+    },
+    "respondido": {
+      "type": "string"
+    },
+    "entregado": {
+      "type": "string"
+    },
+    "incidencia": {
+      "type": "string"
+    },
+    "num": {
+      "type": "number"
+    },
+    "cliente_id": {
+      "type": "number"
+    },
+    "lineas": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number"
+          },
+          "cantidad": {
+            "type": "number"
+          },
+          "importe": {
+            "type": "number"
+          },
+          "coste": {
+            "type": "number"
+          },
+          "movido": {
+            "type": "number"
+          },
+          "original": {
+            "type": "string"
+          },
+          "dice": {
+            "type": "string"
+          },
+          "codigo": {
+            "type": "string"
+          },
+          "opciones": {
+            "type": "string"
+          },
+          "unidad": {
+            "type": "string"
+          },
+          "duda": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "required": [],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

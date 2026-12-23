@@ -1,0 +1,50 @@
+{
+  "name": "Factura",
+  "type": "object",
+  "properties": {
+    "empresa": {
+      "type": "string"
+    },
+    "numero": {
+      "type": "string"
+    },
+    "vence": {
+      "type": "string"
+    },
+    "cobrada": {
+      "type": "string"
+    },
+    "num": {
+      "type": "number"
+    },
+    "cliente_id": {
+      "type": "number"
+    },
+    "importe": {
+      "type": "number"
+    }
+  },
+  "required": [],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

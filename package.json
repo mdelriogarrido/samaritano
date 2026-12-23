@@ -6,12 +6,16 @@
   "main": "servidor.js",
   "scripts": {
     "start": "node --no-warnings servidor.js",
-    "test": "node --no-warnings --test pruebas/servidor.test.js"
+    "test": "node --no-warnings --test pruebas/servidor.test.js && npm run test:base44",
+    "test:base44": "BASE44=1 node --test pruebas/servidor.test.js"
   },
   "engines": {
     "node": ">=22.13"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.25.0"
+  },
+  "devDependencies": {
+    "sql.js": "^1.13.0"
   }
 }

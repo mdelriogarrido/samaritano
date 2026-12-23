@@ -1,0 +1,47 @@
+{
+  "name": "Registro",
+  "type": "object",
+  "properties": {
+    "empresa": {
+      "type": "string"
+    },
+    "quien": {
+      "type": "string"
+    },
+    "texto": {
+      "type": "string"
+    },
+    "cuando": {
+      "type": "string"
+    },
+    "num": {
+      "type": "number"
+    },
+    "pedido_id": {
+      "type": "number"
+    }
+  },
+  "required": [],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

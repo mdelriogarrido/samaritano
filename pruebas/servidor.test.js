@@ -2,11 +2,13 @@
 'use strict';
 const test = require('node:test'), assert = require('node:assert'), http = require('http'), fs = require('fs'), os = require('os'), path = require('path'), { spawn } = require('child_process');
 const DUENO = { correo: 'dueno@ejemplo.es', clave: 'clave-de-pruebas' }, FOTO = Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), Buffer.alloc(20)]).toString('base64');
+// Con BASE44=1 se prueba la versión de Base44, con la plataforma imitada
+const B44 = !!process.env.BASE44, SOLO = { skip: B44 && 'solo en el servidor propio' };
 let ia, modo = 'bien', pedidas = [], ps = [];
 
 function levanta(env) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sam-')), limpio = { ...process.env, NODE_ENV: '' }; delete limpio.ANTHROPIC_API_KEY;
-  const p = spawn(process.execPath, ['--no-warnings', path.join(__dirname, '../servidor.js')], { env: { ...limpio, PORT: 0, DATOS: dir, DUENO_CORREO: DUENO.correo, DUENO_CLAVE: DUENO.clave, ...env } }); ps.push(p);
+  const p = spawn(process.execPath, ['--no-warnings', path.join(__dirname, B44 ? 'simula-base44.js' : '../servidor.js')], { env: { ...limpio, PORT: 0, DATOS: dir, DUENO_CORREO: DUENO.correo, DUENO_CLAVE: DUENO.clave, ...env } }); ps.push(p);
   return new Promise((ok, mal) => { p.stdout.on('data', (d) => { const m = /puerto (\d+)/.exec(d); if (m) ok({ base: 'http://localhost:' + m[1], dir }); }); p.stderr.on('data', (d) => { if (!/^IA/.test(d)) console.error(String(d)); }); p.on('exit', (c) => mal(new Error('salió ' + c))); });
 }
 function navegador(base) {
@@ -20,7 +22,7 @@ function navegador(base) {
 async function empresa(base, nombre, correo) {
   const j = navegador(base); assert.equal((await j('entrar', DUENO)).c, 200);
   const r = await j('empresas', { nombre, correo }); assert.equal(r.c, 200, JSON.stringify(r.d));
-  const n = navegador(base); assert.equal((await n('entrar', { correo, clave: r.d.clave })).c, 200);
+  const n = navegador(base); assert.equal((await n('entrar', { correo, clave: r.d.clave })).c, 200); if (B44) return n;
   assert.equal((await n('pedidos')).c, 403, 'obliga a cambiar la contraseña');
   assert.equal((await n('clave', { actual: r.d.clave, nueva: 'una-clave-larga' })).c, 200);
   return n;
@@ -62,7 +64,7 @@ test('sin IA: catálogo, pedido, dudas, aprobar y descargar', async () => {
   assert.match((await n('pedidos', { texto: 'x', archivo: FOTO })).d.error, /activar la IA/);
 });
 
-test('con IA: códigos inventados fuera, aprende, foto y fallos', async () => {
+test('con IA: códigos inventados fuera, aprende, foto y fallos', SOLO, async () => {
   const n = await empresa(I.base, 'Vinos IA', 'ia@ejemplo.es'); await n('productos/importar', { texto: CATALOGO }); const c = (await n('clientes/guardar', { nombre: 'Lola' })).d.id;
   const T = { cliente_id: c, texto: '3 cajas de crianza y blanco del bueno' };
   let id = (await n('pedidos', T)).d.id, p = (await n('pedido?id=' + id)).d; assert.equal(p.lector, 'ia'); assert.equal(p.lineas[0].duda, '');
@@ -99,7 +101,7 @@ test('entrada automática: reconoce al cliente por el teléfono o el correo', as
   assert.equal((await x('/entrada/falsa', { de: '1', texto: 'x' })).c, 404); await n('entrada/nueva', {}); assert.equal((await x(dir, { de: '1', texto: 'x' })).c, 404, 'la vieja ya no vale');
 });
 
-test('seguridad: sesiones, otras webs, archivos y muchos intentos', async () => {
+test('seguridad: sesiones, otras webs, archivos y muchos intentos', SOLO, async () => {
   const n = navegador(S.base); assert.equal((await n('pedidos')).c, 401); assert.equal((await n('entrar', { correo: DUENO.correo, clave: 'mala' })).c, 401);
   await n('entrar', DUENO); assert.match(n.cruda, /HttpOnly; SameSite=Lax/); assert.equal((await n('empresas')).c, 200); assert.equal((await n('pedidos')).c, 404, 'el dueño no ve pedidos');
   assert.equal((await n('empresas', { nombre: 'x', correo: 'z@z.es' }, { origin: 'https://otra.es' })).c, 403); assert.equal((await n('empresas', '{}', { 'content-type': 'text/plain' })).c, 415); assert.equal((await n('empresas', '{mal')).c, 400);
@@ -168,12 +170,13 @@ test('respuesta, lo de siempre, quién no pide y resumen', async () => {
   let s = (await n('resumen')).d; assert.equal(s.pedidos, 3); assert.equal(s.ventas, 420); assert.equal(s.margen, 14.9); assert.deepEqual(s.productos[0], ['Aceite', 360]);
   assert.equal((await n('clientes/sin-pedir')).d.length, 0);
   // Se mueven las fechas en la base de datos para simular que ha pasado el tiempo
-  const { DatabaseSync } = require('node:sqlite'), db = new DatabaseSync(path.join(S.dir, 'samaritano.db')); [40, 33, 26].forEach((h, i) => db.prepare('UPDATE pedidos SET creado = ?, aprobado = ? WHERE id = ?').run(new Date(Date.now() - h * 864e5).toISOString(), '2025-05-10', ids[i])); db.close();
+  if (B44) for (const [i, h] of [40, 33, 26].entries()) await n('/prueba', { cambia: { empresa: 'Resumen', num: ids[i], pone: { creado: new Date(Date.now() - h * 864e5).toISOString(), aprobado: '2025-05-10' } } });
+  else { const { DatabaseSync } = require('node:sqlite'), db = new DatabaseSync(path.join(S.dir, 'samaritano.db')); [40, 33, 26].forEach((h, i) => db.prepare('UPDATE pedidos SET creado = ?, aprobado = ? WHERE id = ?').run(new Date(Date.now() - h * 864e5).toISOString(), '2025-05-10', ids[i])); db.close(); }
   s = (await n('clientes/sin-pedir')).d; assert.deepEqual([s[0].nombre, s[0].cada, s[0].van], ['Fiel', 7, 26]);
   assert.equal((await n('resumen?mes=2025-05')).d.ventas, 420); s = (await n('resumen?mes=2025-06')).d; assert.deepEqual(s.bajan, [['Fiel', 420, 0]]); assert.equal(s.antes.ventas, 420);
 });
 
-test('una base de datos de la versión anterior se completa sola', async () => {
+test('una base de datos de la versión anterior se completa sola', SOLO, async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sam-v1-')), { DatabaseSync } = require('node:sqlite'), db = new DatabaseSync(path.join(dir, 'samaritano.db'));
   db.exec("CREATE TABLE empresas (id INTEGER PRIMARY KEY, nombre TEXT NOT NULL, entrada TEXT UNIQUE, activa INTEGER NOT NULL DEFAULT 1, creada TEXT NOT NULL); INSERT INTO empresas VALUES (1, 'Vieja', 'x', 1, '2026'); CREATE TABLE productos (id INTEGER PRIMARY KEY, empresa_id INTEGER NOT NULL, codigo TEXT NOT NULL, nombre TEXT NOT NULL, unidad TEXT, por_caja REAL, precio REAL, UNIQUE (empresa_id, codigo)); INSERT INTO productos VALUES (1, 1, 'Z', 'Zumo', 'caja', 6, 9)"); db.close();
   const v = await levanta({ DATOS: dir }), d = navegador(v.base); await d('entrar', DUENO); const k = (await d('empresas', { empresa_id: 1, correo: 'v@v.es' })).d, n = navegador(v.base); await n('entrar', k); await n('clave', { actual: k.clave, nueva: 'una-clave-larga' });
@@ -224,4 +227,22 @@ test('entregas y caducidades', async () => {
   let k = (await n('almacen')).d.caducan; assert.deepEqual(k.map((y) => [y.lote, y.queda, y.dias]), [['L1', 5, 10], ['L2', 5, 20]]);
   await n('productos/guardar', { codigo: 'A', nombre: 'Aceite', unidad: 'caja', stock: '4' }); k = (await n('almacen')).d.caducan; assert.deepEqual(k.map((y) => [y.lote, y.queda]), [['L2', 3]]); // lo que antes caduca ya ha salido
   await x('lotes/borrar', { id: k[0].id }); assert.equal((await n('almacen')).d.caducan.length, 1); await n('lotes/borrar', { id: k[0].id }); assert.equal((await n('almacen')).d.caducan.length, 0); assert.equal((await n('productos')).d.find((y) => y.codigo === 'A').stock, 1); assert.match((await n('almacen/recibido', { codigo: 'A', cantidad: 1, caduca: 'ayer' })).d.error, /caducidad/);
+});
+
+test('Base44: cortes a medias, muchos a la vez, correos sin empresa y dueño con empresa', { skip: !B44 && 'solo en Base44' }, async () => {
+  const n = await empresa(S.base, 'Cortes', 'cortes@ejemplo.es'); await n('productos/importar', { texto: CAT2 }); const c = (await n('clientes/guardar', { nombre: 'Bar' })).d.id;
+  // Se corta al guardar: lo termina sin repetir nada
+  await n('/prueba', { corta: 'Registro' }); const p = await pedido(n, c, [['A', 2, 'caja'], ['B', 1, 'botella']]); await n('/prueba', { corta: 'Registro' }); assert.equal((await n('pedido/aprobar', { id: p.id })).d.estado, 'aprobado');
+  assert.deepEqual((await n('productos')).d.map((x) => x.stock), [8, 29, null]); assert.equal((await n('registro')).d.filter((x) => x.texto === 'Pedido aprobado').length, 1);
+  // Doce a la vez: ninguno se pierde ni repite número
+  const r = await Promise.all(Array.from({ length: 12 }, (_, i) => n('pedidos', { cliente_id: c, texto: '1 caja de aceite n' + i }))); assert.deepEqual([...new Set(r.map((x) => x.c))], [200]); assert.equal(new Set(r.map((x) => x.d.id)).size, 12); assert.equal((await n('pedidos')).d.length, 13);
+  const q = await Promise.all(Array.from({ length: 6 }, () => n('almacen/recibido', { codigo: 'A', cantidad: 1 }))); assert.ok(q.every((x) => x.c === 200)); assert.equal((await n('productos')).d[0].stock, 14);
+  assert.equal((await n('/prueba', {})).d.pendientes, 0, 'no queda ningún candado');
+  await n('facturas/guardar', { cliente_id: c, numero: 'F1', importe: 3, vence: HACE(1) }); await n('clientes/borrar', { id: c }); assert.equal((await n('cobros')).d.debe, 0); assert.ok((await n('pedidos')).d.every((x) => x.cliente === null));
+  const nadie = navegador(S.base); await nadie('entrar', { correo: 'nadie@ejemplo.es' }); assert.deepEqual((await nadie('yo')).d, { correo: 'nadie@ejemplo.es', sin: true, unidades: [] }); assert.equal((await nadie('pedidos')).c, 403);
+  const d = navegador(S.base); await d('entrar', DUENO); assert.equal((await d('yo')).d.propia, false); assert.equal((await d('pedidos')).c, 404); assert.equal((await d('yo', undefined, { 'x-como': 'empresa' })).d.sin, true);
+  await d('empresas', { nombre: 'La mía', correo: DUENO.correo }); assert.equal((await d('yo')).d.propia, true); assert.equal((await d('yo', undefined, { 'x-como': 'empresa' })).d.empresa, 'La mía');
+  const e = (await d('empresas')).d.find((x) => x.nombre === 'Cortes'); assert.equal(e.pedidos, 13); assert.equal(e.usuarios, 'cortes@ejemplo.es');
+  assert.match((await d('empresas', { nombre: 'x', correo: 'cortes@ejemplo.es' })).d.error, /ya tiene/); await d('empresas/activa', { id: e.id, activa: false }); assert.equal((await n('pedidos')).c, 403); await d('empresas/activa', { id: e.id, activa: true }); assert.equal((await n('pedidos')).c, 200);
+  await d('empresas/quitar', { correo: 'cortes@ejemplo.es' }); assert.equal((await n('pedidos')).c, 403); assert.equal((await n('empresas/ia', { id: e.id, ia: true })).c, 403); assert.equal((await n('pedidos', 'mal')).c, 400);
 });

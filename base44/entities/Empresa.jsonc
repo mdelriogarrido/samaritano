@@ -1,0 +1,97 @@
+{
+  "name": "Empresa",
+  "type": "object",
+  "properties": {
+    "nombre": {
+      "type": "string"
+    },
+    "entrada": {
+      "type": "string"
+    },
+    "creada": {
+      "type": "string"
+    },
+    "sale": {
+      "type": "string"
+    },
+    "candado": {
+      "type": "string"
+    },
+    "pendiente": {
+      "type": "string"
+    },
+    "activa": {
+      "type": "boolean"
+    },
+    "ia": {
+      "type": "boolean"
+    },
+    "lat": {
+      "type": "number"
+    },
+    "lon": {
+      "type": "number"
+    },
+    "caben": {
+      "type": "number"
+    },
+    "pasillos": {
+      "type": "number"
+    },
+    "huecos": {
+      "type": "number"
+    },
+    "candado_hasta": {
+      "type": "number"
+    },
+    "contadores": {
+      "type": "object",
+      "properties": {
+        "clientes": {
+          "type": "number"
+        },
+        "pedidos": {
+          "type": "number"
+        },
+        "facturas": {
+          "type": "number"
+        },
+        "lotes": {
+          "type": "number"
+        },
+        "registro": {
+          "type": "number"
+        },
+        "lineas": {
+          "type": "number"
+        },
+        "alias": {
+          "type": "number"
+        }
+      }
+    }
+  },
+  "required": [],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

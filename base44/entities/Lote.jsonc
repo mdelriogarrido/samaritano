@@ -1,0 +1,47 @@
+{
+  "name": "Lote",
+  "type": "object",
+  "properties": {
+    "empresa": {
+      "type": "string"
+    },
+    "codigo": {
+      "type": "string"
+    },
+    "lote": {
+      "type": "string"
+    },
+    "caduca": {
+      "type": "string"
+    },
+    "num": {
+      "type": "number"
+    },
+    "cantidad": {
+      "type": "number"
+    }
+  },
+  "required": [],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

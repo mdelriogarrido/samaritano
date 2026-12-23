@@ -1,0 +1,71 @@
+{
+  "name": "Producto",
+  "type": "object",
+  "properties": {
+    "empresa": {
+      "type": "string"
+    },
+    "codigo": {
+      "type": "string"
+    },
+    "nombre": {
+      "type": "string"
+    },
+    "unidad": {
+      "type": "string"
+    },
+    "proveedor": {
+      "type": "string"
+    },
+    "oferta_hasta": {
+      "type": "string"
+    },
+    "hueco": {
+      "type": "string"
+    },
+    "por_caja": {
+      "type": "number"
+    },
+    "precio": {
+      "type": "number"
+    },
+    "coste": {
+      "type": "number"
+    },
+    "stock": {
+      "type": "number"
+    },
+    "minimo": {
+      "type": "number"
+    },
+    "reponer": {
+      "type": "number"
+    },
+    "oferta": {
+      "type": "number"
+    }
+  },
+  "required": [],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

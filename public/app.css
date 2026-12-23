@@ -49,3 +49,10 @@
 .a-paradas time { color: var(--acento); margin-right: 4px; } .l-orden { margin: 0 0 16px; } .p-caja > .a-aviso { margin: 12px 0 0; } .a-hoja li > span { flex: 1; min-width: 0; }
 @media print { .l-ajuste, .l-orden, .l-carga { display: none !important; } }
 .l-ajuste { margin-bottom: 20px; } .a-paradas .p-pie { margin-top: 6px; }
+
+/* Empresas (versión de Base44) */
+[data-base44] .a-emp { padding: 16px 18px; }
+[data-base44] .a-emp button { display: inline-flex; width: auto; padding: 6px 0; margin-right: 18px; font-size: .92rem; }
+[data-base44] .a-emp p button { margin-left: 10px; }
+[data-base44] .a-aviso { margin-top: 16px; }
+[data-base44] .p-dos { margin-top: 20px; }

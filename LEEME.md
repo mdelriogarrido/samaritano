@@ -79,3 +79,12 @@ Cada día se guarda una copia en `/datos/copias`, y se conservan las siete últi
 ## Para quien programe
 
 Node 22.13 o posterior. `npm install`, `npm test` para las pruebas y, para arrancar, `DUENO_CORREO=… DUENO_CLAVE=… npm start`. La entrada automática recibe `POST /entrada/<código>` con JSON: `{ "de": "teléfono o correo", "texto": "…", "archivo": "foto o PDF en base64, opcional" }`.
+
+## Versión de Base44
+
+La misma aplicación funciona en Base44 (https://samaritano-pedidos.base44.app/app/). La lógica es la de `lib/`; en `base44/` está lo propio de allí.
+
+- `node base44/genera.js <carpeta>`: prepara los archivos para la app de Base44.
+- `node base44/traduce.js <carpeta>`: pone en español las pantallas de cuentas.
+- `npm run test:base44`: pasa las pruebas con Base44 imitado.
+- Límite: 5.000 productos por empresa. La IA está apagada hasta que el dueño la enciende en cada empresa, porque gasta créditos de Base44.

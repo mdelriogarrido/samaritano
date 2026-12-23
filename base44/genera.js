@@ -28,6 +28,7 @@ pon(LIB + 'sqlite.js', '/* eslint-disable */\n// sql.js (licencia MIT): SQLite e
 
 /* ---------- La pantalla ---------- */
 fs.readdirSync(path.join(raiz, 'public')).filter((n) => !/^(index\.html|app\.webmanifest)$/.test(n)).forEach((n) => { fs.mkdirSync(path.join(destino, 'public/app'), { recursive: true }); fs.copyFileSync(path.join(raiz, 'public', n), path.join(destino, 'public/app', n)); });
+fs.readdirSync(path.join(destino, 'public/app')).filter((n) => n.endsWith('.css')).forEach((n) => pon('public/app/' + n, fs.readFileSync(path.join(destino, 'public/app', n), 'utf8').replace(/url\((['"]?)\/(?=[a-z])/g, 'url($1/app/')));
 pon('public/app/index.html', lee('public/index.html').replace('<html lang="es">', '<html lang="es" data-base44>').replace(/(href|src)="\/(?=[a-z])/g, '$1="/app/').replace('class="logo" href="/"', 'class="logo" href="/app/"'));
 pon('public/app/app.webmanifest', lee('public/app.webmanifest').replace(/"\/"/g, '"/app/"').replace(/"\/icono/g, '"/app/icono'));
 console.log('Listo en ' + destino);

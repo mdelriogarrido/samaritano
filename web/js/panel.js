@@ -207,6 +207,7 @@
       vuelve(f); hechos = f.hechos; NOTAS = f.notas; HUECO = f.hueco || HUECO; STOCK = f.stock || STOCK; LOTES = f.lotes || LOTES; preparado = f.preparado;
     } catch (e) { /* si no se puede leer, se empieza de cero */ }
   }
+  function saludo() { var h = new Date().getHours(); return h < 6 || h > 20 ? 'Buenas noches' : h < 14 ? 'Buenos días' : 'Buenas tardes'; }
   function reloj() { var h = new Date(); return ('0' + h.getHours()).slice(-2) + ':' + ('0' + h.getMinutes()).slice(-2); }
   function apunta(antes, quien, texto) { hechos.push({ antes: antes, quien: quien, texto: texto, hora: reloj() }); reciente = true; }
   function deshacer() {
@@ -286,7 +287,7 @@
     });
     var nuevos = de('nuevo').length, ok = de('aprobado').length, espera = de('espera').length;
     var faltan = CLIENTES.filter(function (c) { return falta(c) && !c.avisado; });
-    return pestanas(P_HOY) + '<h1 tabindex="-1">Buenos días</h1><p class="p-sub">' + (nuevos ? 'Han entrado ' + PEDIDOS.length + ' pedidos. Ya están leídos: te ' + (nuevos === 1 ? 'queda 1' : 'quedan ' + nuevos) + ' por revisar.' : 'No queda nada por revisar. Ya puedes sacar la hoja de almacén.') + (espera ? ' Hay ' + varios(espera, 'pedido', 'pedidos') + ' en espera de cobro.' : '') + '</p>' +
+    return pestanas(P_HOY) + '<h1 tabindex="-1">' + saludo() + '</h1><p class="p-sub">' + (nuevos ? 'Han entrado ' + PEDIDOS.length + ' pedidos. Ya están leídos: te ' + (nuevos === 1 ? 'queda 1' : 'quedan ' + nuevos) + ' por revisar.' : 'No queda nada por revisar. Ya puedes sacar la hoja de almacén.') + (espera ? ' Hay ' + varios(espera, 'pedido', 'pedidos') + ' en espera de cobro.' : '') + '</p>' +
       (nuevos ? '<section class="p-empieza"><div><h2>Empieza por aquí</h2><p>Te pregunto las dudas de una en una. Tú contestas y yo dejo los pedidos listos.</p></div><button type="button" class="boton boton--claro" data-vista="repaso">' + (ok || hechos.length ? 'Seguir' : 'Empezar') + '</button></section>' : '') +
       '<dl class="p-cifras"><div><dt>Por revisar</dt><dd>' + nuevos + '</dd></div><div><dt>Aprobados</dt><dd>' + ok + '</dd></div><div><dt>Clientes sin pedir</dt><dd>' + faltan.length + '</dd></div><div><dt>Vencido sin cobrar</dt><dd>' + euros(suma(vencidas())) + '</dd></div></dl>' +
       '<div class="p-dos"><section class="p-caja"><h2>Antes de que sea un problema</h2>' +
@@ -474,18 +475,28 @@
     var t = encodeURIComponent(texto);
     if (por === 'wa') window.open('https://wa.me/?text=' + t, '_blank', 'noopener'); else location.href = 'mailto:?subject=' + encodeURIComponent('Mensaje de tu distribuidora') + '&body=' + t.replace(/%0A/g, '%0D%0A');
   }
+  // Varios pedidos del mismo cliente en la misma ruta son una sola parada
+  function enParadas(ps) {
+    var r = [];
+    ps.forEach(function (p) {
+      var i = PEDIDOS.indexOf(p), x = r.filter(function (y) { return y.cliente === p.cliente; })[0];
+      if (!x) { r.push(Object.assign({}, p, { lineas: p.lineas.slice(), ids: [i] })); return; }
+      x.ids.push(i); x.lineas = x.lineas.concat(p.lineas); x.entregado = x.entregado && p.entregado; x.incidencia = x.incidencia || p.incidencia;
+    });
+    return r;
+  }
   function vRutas() {
     var ok = de('aprobado'), espera = de('espera').length;
     if (!ok.length) return pestanas(P_ALM) + '<h1 tabindex="-1">Rutas de reparto</h1><p class="p-sub">Los pedidos aprobados se reparten solos por zona y día.</p><div class="p-vacio"><p>Aún no has aprobado ninguno.</p><button type="button" class="boton boton--principal" data-siguiente>Revisar pedidos</button></div>';
     return pestanas(P_ALM) + '<h1 tabindex="-1">Rutas de reparto</h1><p class="p-sub">' + varios(ok.length, 'pedido repartido', 'pedidos repartidos') + ' por zona y día.' + (espera ? ' ' + varios(espera, 'pedido', 'pedidos') + ' en espera de cobro no ' + (espera === 1 ? 'sale.' : 'salen.') : '') + '</p><div class="p-rutas">' + RUTAS.map(function (r, i) {
-      var r1 = Logistica.ruta(NAVE, ok.filter(function (p) { return p.ruta === i; }).map(function (p) { var x = SITIO[p.cliente] || [null, null, '', '']; return { p: p, lat: x[0], lon: x[1], desde: Logistica.minutos(x[2]), hasta: Logistica.minutos(x[3]), bultos: bultos(p) }; }), Logistica.minutos(SALE));
+      var r1 = Logistica.ruta(NAVE, enParadas(ok.filter(function (p) { return p.ruta === i; })).map(function (p) { var x = SITIO[p.cliente] || [null, null, '', '']; return { p: p, lat: x[0], lon: x[1], desde: Logistica.minutos(x[2]), hasta: Logistica.minutos(x[3]), bultos: bultos(p) }; }), Logistica.minutos(SALE));
       var ps = r1.paradas.map(function (x) { return x.p; }), n = ps.reduce(function (s, p) { return s + bultos(p); }, 0), tarde = r1.paradas.filter(function (x) { return x.tarde; });
       return '<section class="p-caja"><h2>' + r + '</h2><p class="p-nada">' + (ps.length ? varios(ps.length, 'parada', 'paradas') + ', ' + cant(n, 'caja') + (r1.calculada ? '. Unos ' + Math.round(r1.km) + ' km, vuelta sobre las ' + aprox(r1.vuelve) + '.' : '') : 'Sin paradas') + '</p>' +
         (n > CABEN ? '<p class="p-duda">No cabe todo: en la furgoneta entran ' + CABEN + ' cajas. Pasa un cliente a otra ruta.</p>' : '') +
         (tarde.length ? '<p class="p-duda">' + tarde.map(function (x) { return esc(x.p.cliente) + ': llegas ' + Math.ceil(x.tarde) + ' min tarde.'; }).join(' ') + (r1.antes ? ' Saliendo a las ' + Logistica.hora(r1.antes) + ' llegas a todos.' : '') + '</p>' : '') + (r1.luego ? '<p class="p-nada">Puedes salir a las ' + Logistica.hora(r1.luego) + ' y llegas igual: el primero aún no recibe.</p>' : '') + (r1.calculada ? Logistica.plano(NAVE, r1.paradas) : '') +
         '<ol>' + r1.paradas.map(function (x, orden) {
           var p = x.p, h = SITIO[p.cliente], llega = x.llega === undefined ? '' : aprox(x.llega + x.espera);
-          return '<li' + (p.entregado ? ' class="l-hecho"' : '') + '><b>' + (orden + 1) + '. ' + esc(p.cliente) + '</b><span>' + (llega ? '<time>' + llega + '</time> · ' : '') + cant(x.bultos, 'caja') + ' · ' + euros(total(p)) + '</span>' + (h && (h[2] || h[3]) ? '<span>Recibe ' + (h[2] && h[3] ? 'de ' + h[2] + ' a ' + h[3] : h[3] ? 'hasta las ' + h[3] : 'desde las ' + h[2]) + (x.espera > 4 && !(r1.luego && !orden) ? '. Esperas ' + Math.round(x.espera) + ' min' : '') + '</span>' : '') + '<button type="button" class="enlace-p" data-manda="wa" data-texto="Hola, tu pedido ya está preparado y va en el próximo reparto' + (llega ? ', sobre las ' + llega : '') + '. Un saludo." aria-label="Avisar a ' + esc(p.cliente) + ' por WhatsApp">Avisar</button>' + (h ? '<a class="enlace-p" href="' + esc(Logistica.comoLlegar(x)) + '" target="_blank" rel="noopener" aria-label="Cómo llegar a ' + esc(p.cliente) + '">Cómo llegar</a>' : '') + '<select class="sel" data-ruta="' + PEDIDOS.indexOf(p) + '" aria-label="Ruta de ' + esc(p.cliente) + '">' + RUTAS.map(function (y, j) { return '<option value="' + j + '"' + (j === i ? ' selected' : '') + '>' + y + '</option>'; }).join('') + '</select>' + (p.entregado ? '<p class="l-estado' + (p.incidencia ? ' l-mal' : '') + '"><span>' + (p.incidencia ? 'Entregado con incidencia: ' + esc(p.incidencia) : 'Entregado a las ' + p.entregado) + '</span></p>' : '<p class="l-acciones"><button type="button" class="boton boton--borde boton--chico" data-entregado="' + PEDIDOS.indexOf(p) + '" aria-label="Entregado: ' + esc(p.cliente) + '">Entregado</button><button type="button" class="enlace-p" data-entregado="' + PEDIDOS.indexOf(p) + '" data-falta="Faltaba una caja" aria-label="Faltaba una caja en ' + esc(p.cliente) + '">Faltaba una caja</button></p>') + '</li>';
+          return '<li' + (p.entregado ? ' class="l-hecho"' : '') + '><b>' + (orden + 1) + '. ' + esc(p.cliente) + '</b><span>' + (llega ? '<time>' + llega + '</time> · ' : '') + cant(x.bultos, 'caja') + ' · ' + euros(total(p)) + (p.ids.length > 1 ? ' · ' + p.ids.length + ' pedidos juntos' : '') + '</span>' + (h && (h[2] || h[3]) ? '<span>Recibe ' + (h[2] && h[3] ? 'de ' + h[2] + ' a ' + h[3] : h[3] ? 'hasta las ' + h[3] : 'desde las ' + h[2]) + (x.espera > 4 && !(r1.luego && !orden) ? '. Esperas ' + Math.round(x.espera) + ' min' : '') + '</span>' : '') + '<button type="button" class="enlace-p" data-manda="wa" data-texto="Hola, tu pedido ya está preparado y va en el próximo reparto' + (llega ? ', sobre las ' + llega : '') + '. Un saludo." aria-label="Avisar a ' + esc(p.cliente) + ' por WhatsApp">Avisar</button>' + (h ? '<a class="enlace-p" href="' + esc(Logistica.comoLlegar(x)) + '" target="_blank" rel="noopener" aria-label="Cómo llegar a ' + esc(p.cliente) + '">Cómo llegar</a>' : '') + '<select class="sel" data-ruta="' + p.ids + '" aria-label="Ruta de ' + esc(p.cliente) + '">' + RUTAS.map(function (y, j) { return '<option value="' + j + '"' + (j === i ? ' selected' : '') + '>' + y + '</option>'; }).join('') + '</select>' + (p.entregado ? '<p class="l-estado' + (p.incidencia ? ' l-mal' : '') + '"><span>' + (p.incidencia ? 'Entregado con incidencia: ' + esc(p.incidencia) : 'Entregado a las ' + p.entregado) + '</span></p>' : '<p class="l-acciones"><button type="button" class="boton boton--borde boton--chico" data-entregado="' + p.ids + '" aria-label="Entregado: ' + esc(p.cliente) + '">Entregado</button><button type="button" class="enlace-p" data-entregado="' + p.ids + '" data-falta="Faltaba una caja" aria-label="Faltaba una caja en ' + esc(p.cliente) + '">Faltaba una caja</button></p>') + '</li>';
         }).join('') + '</ol>' + (ps.length > 1 ? '<details class="p-porque l-carga"><summary>Cómo cargar la furgoneta</summary><p class="p-nada">Lo último que entregas va primero, al fondo. Lo que pesa, abajo.</p><ol>' + ps.slice().reverse().map(function (p, k) { return '<li><b>' + (k + 1) + '. ' + esc(p.cliente) + '</b><span>' + cant(bultos(p), 'caja') + (k === 0 ? ', al fondo' : k === ps.length - 1 ? ', junto a la puerta' : '') + '</span></li>'; }).join('') + '</ol></details>' : '') +
         (r1.maps.length ? '<p class="p-pie"><a class="boton boton--borde boton--chico" href="' + esc(r1.maps[0]) + '" target="_blank" rel="noopener">Abrir en Google Maps</a></p>' : '') +
         (ps.length ? '<details class="p-porque p-chofer"><summary>Mensaje para el repartidor</summary><div class="p-resp"><textarea id="p-ruta-' + i + '" rows="8" aria-label="Mensaje para el repartidor, ' + r + '">' + esc(paraRepartir(r, ps, r1)) + '</textarea>' + enviar('p-ruta-' + i) + '</div></details>' : '') + '</section>';
@@ -744,7 +755,7 @@
       p.borrador = respuesta(p); p.estado = 'aprobado'; nota('Pedido aprobado'); voz('Pedido aprobado.'); pinta('[data-siguiente], .p-vista footer [data-vista]'); arriba('.p-pedido');
     }
     else if ('copia' in d) copia(d.copia, b);
-    else if ('entregado' in d) { p = PEDIDOS[+d.entregado]; p.entregado = reloj(); p.incidencia = d.falta || ''; nota(p.incidencia ? 'Entregado con incidencia: ' + p.incidencia : 'Entregado'); voz('Apuntado.'); pinta('[data-entregado], h1'); }
+    else if ('entregado' in d) { d.entregado.split(',').forEach(function (i) { p = PEDIDOS[+i]; p.entregado = reloj(); p.incidencia = d.falta || ''; }); nota(p.incidencia ? 'Entregado con incidencia: ' + p.incidencia : 'Entregado'); voz('Apuntado.'); pinta('[data-entregado], h1'); }
     else if ('llega' in d) llega();
     else if ('ubica' in d) ubica(d.ubica, d.hueco);
     else if ('manda' in d) { manda(d.manda, d.texto || document.getElementById(d.id).value); if (avisado(d.id)) pinta('[data-manda=' + d.manda + ']'); }
@@ -782,7 +793,7 @@
     if (ev.target.id === 'p-arch' && ev.target.files[0]) { abre(ev.target.files[0]); ev.target.value = ''; }
     if (ev.target.dataset.ed === 'prod') $('[data-ed=uni]').innerHTML = unidades(prod(ev.target.value), $('[data-ed=uni]').value);
     var r = ev.target.dataset.ruta;
-    if (r !== undefined) { apunta(foto(), PEDIDOS[+r].cliente, 'Pasa a la ruta ' + RUTAS[+ev.target.value]); PEDIDOS[+r].ruta = +ev.target.value; voz('Pasado a ' + RUTAS[+ev.target.value] + '.'); pinta('[data-ruta="' + r + '"]'); }
+    if (r !== undefined) { r = r.split(','); apunta(foto(), PEDIDOS[+r[0]].cliente, 'Pasa a la ruta ' + RUTAS[+ev.target.value]); r.forEach(function (i) { PEDIDOS[+i].ruta = +ev.target.value; }); voz('Pasado a ' + RUTAS[+ev.target.value] + '.'); pinta('[data-ruta^="' + r[0] + '"]'); }
     if ('hecho' in ev.target.dataset) { preparado[ev.target.dataset.hecho] = ev.target.checked; guarda(); }
   });
 

@@ -2,3 +2,6 @@ node_modules
 datos
 pruebas
 .git
+
+web
+netlify.toml

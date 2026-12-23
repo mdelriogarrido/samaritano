@@ -1,0 +1,5 @@
+# Si cambias de dominio, reemplaza aquí samaritano.es
+User-agent: *
+Allow: /
+
+Sitemap: https://samaritano.es/sitemap.xml

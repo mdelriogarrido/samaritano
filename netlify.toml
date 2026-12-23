@@ -1,0 +1,3 @@
+# La web pública está en la carpeta web. No hay que compilar nada
+[build]
+  publish = "web"

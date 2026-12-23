@@ -1,0 +1,8 @@
+# Cabeceras de seguridad y caché para Netlify
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://plausible.io https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.google-analytics.com https://www.googletagmanager.com; connect-src 'self' https://formspree.io https://plausible.io https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; form-action 'self' https://formspree.io; base-uri 'self'; frame-ancestors 'none'; object-src 'none'
+/assets/fuentes/*
+  Cache-Control: public, max-age=31536000, immutable

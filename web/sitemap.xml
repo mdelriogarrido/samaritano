@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Si cambias de dominio, reemplaza aquí samaritano.es -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://samaritano.es/</loc></url>
+  <url><loc>https://samaritano.es/demo</loc></url>
+  <url><loc>https://samaritano.es/leer</loc></url>
+  <url><loc>https://samaritano.es/legal/aviso-legal</loc></url>
+  <url><loc>https://samaritano.es/legal/privacidad</loc></url>
+  <url><loc>https://samaritano.es/legal/cookies</loc></url>
+  <url><loc>https://samaritano.es/legal/condiciones</loc></url>
+</urlset>

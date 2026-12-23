@@ -1,0 +1,537 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Título y descripción: lo que se ve en Google -->
+  <title>Samaritano | Pedidos de WhatsApp y correo, listos para tu ERP</title>
+  <meta name="description" content="Leemos los pedidos que te llegan por WhatsApp, correo, PDF, Excel o foto y los dejamos listos para tu programa. Tú solo los revisas. Prueba la demo sin registrarte.">
+  <!-- Dirección de la web. Si cambias de dominio, reemplaza samaritano.es en todos los archivos -->
+  <link rel="canonical" href="https://samaritano.es/">
+  <!-- Cómo se ve al compartir el enlace (WhatsApp, LinkedIn, X) -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:site_name" content="Samaritano">
+  <meta property="og:title" content="Samaritano | Pedidos de WhatsApp y correo, listos para tu ERP">
+  <meta property="og:description" content="Leemos los pedidos que te llegan por WhatsApp, correo, PDF, Excel o foto y los dejamos listos para tu programa. Tú solo los revisas. Prueba la demo sin registrarte.">
+  <meta property="og:url" content="https://samaritano.es/">
+  <meta property="og:image" content="https://samaritano.es/assets/compartir.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Un pedido de WhatsApp convertido en una tabla lista para importar">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Samaritano | Pedidos de WhatsApp y correo, listos para tu ERP">
+  <meta name="twitter:description" content="Leemos los pedidos que te llegan por WhatsApp, correo, PDF, Excel o foto y los dejamos listos para tu programa. Tú solo los revisas. Prueba la demo sin registrarte.">
+  <meta name="twitter:image" content="https://samaritano.es/assets/compartir.png">
+  <!-- Iconos -->
+  <link rel="icon" href="favicon.ico" sizes="32x32">
+  <link rel="icon" href="assets/iconos/icono.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/iconos/apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <meta name="theme-color" content="#123f36">
+  <link rel="preload" href="assets/fuentes/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+
+  <!-- ============ CABECERA ============ -->
+  <header class="cabecera">
+    <div class="contenedor cabecera__fila">
+      <a class="logo" href="#contenido">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M1.500 13C8 11.500 12 14.500 13.800 19.800 17 11.500 22.500 6 31 4 25.500 9 21.500 15.500 18.500 23.500 17 27.500 11.500 28.500 9.500 24.500 7.800 20 5.500 16 1.500 13Z" fill="#0b7a5b"/></svg>
+        <span data-cfg="nombre">Samaritano</span>
+      </a>
+      <button class="hamburguesa" type="button" aria-expanded="false" aria-controls="menu" aria-label="Abrir menú"><span></span><span></span><span></span></button>
+      <nav class="menu" id="menu" aria-label="Principal">
+        <ul>
+          <li><a href="#como-funciona">Cómo funciona</a></li>
+          <li><a href="#sectores">Sectores</a></li>
+          <li><a href="#precios">Precios</a></li>
+          <li><a href="#preguntas">Preguntas</a></li>
+          <li><a href="#contacto">Contacto</a></li>
+        </ul>
+        <div class="menu__acceso">
+          <a class="menu__entrar" data-enlace="acceso" href="entrar.html">Iniciar sesión</a>
+          <a class="boton boton--principal boton--chico" href="demo.html">Probar la demo</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenido" class="portal">
+
+    <!-- ============ PORTADA ============ -->
+    <section class="portada">
+      <div class="contenedor">
+        <div class="portada__texto">
+          <h1>Tus pedidos, preparados solos. <span>Tú solo los revisas.</span></h1>
+          <p>Para distribuidores y mayoristas de cualquier sector. Leemos los pedidos que te llegan por WhatsApp, correo, PDF o foto y los dejamos listos para tu programa de gestión.</p>
+          <div class="portada__botones">
+            <a class="boton boton--principal" href="demo.html">Probar la demo <svg class="fl" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.500 2.500 3.500 3.500-3.500 3.500"/></svg></a>
+            <a class="boton boton--borde" href="#como-funciona">Ver cómo funciona</a>
+          </div>
+          <p class="portada__nota">Se abre al momento, sin registrarte.</p>
+        </div>
+        <!-- Imagen del producto, hecha con HTML. El subrayado se anima una sola vez. -->
+        <figure class="escena" data-mini>
+          <div class="app" role="img" aria-label="Pantalla de ejemplo: una bandeja con los pedidos del día y, abierto, un WhatsApp de Bar La Esquina convertido en tres líneas con código. Una está marcada para revisar.">
+            <div class="app__lado" aria-hidden="true">
+              <p class="app__marca"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M1.500 13C8 11.500 12 14.500 13.800 19.800 17 11.500 22.500 6 31 4 25.500 9 21.500 15.500 18.500 23.500 17 27.500 11.500 28.500 9.500 24.500 7.800 20 5.500 16 1.500 13Z" fill="#0b7a5b"/></svg>Tu distribuidora</p>
+              <ul><li class="activo"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.500h4l1.200 2.500h3.600L13 11.500h4"/><path d="M3 11.500V16.500h14v-5L14.800 4H5.200Z"/></svg>Pedidos<b>12</b></li><li><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M10 6.300v4.300M10 13.500v.1"/></svg>Por revisar<b>3</b></li><li><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3.500h10a2 2 0 0 1 2 2v11H6a2 2 0 0 1-2-2Z"/><path d="M4 14.500a2 2 0 0 1 2-2h10M8 7h4.500"/></svg>Catálogo</li><li><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="6.800" r="3.300"/><path d="M3.800 17c.6-3.300 3.100-5 6.200-5s5.600 1.700 6.200 5"/></svg>Clientes</li><li><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3v9.500m-3.500-3.300 3.500 3.300 3.500-3.300M3.500 13v4h13v-4"/></svg>Exportados</li></ul>
+            </div>
+            <div class="app__lista" aria-hidden="true"><p>Hoy</p><ul><li class=activo><svg class="i-wa" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2.800a7.200 7.200 0 0 0-6.200 10.900L2.900 17.100l3.500-.9A7.200 7.200 0 1 0 10 2.800Z"/><path d="M7.500 7.300c.1 2.700 2.400 5 5.200 5.200"/></svg><span><b>Bar La Esquina</b><em>3 cajas del crianza de siempre…</em></span><span class="app__der"><time>08:42</time><i class="d">1 duda</i></span></li><li><svg class="i-co" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.500" y="4.500" width="15" height="11" rx="2"/><path d="m3 6 7 5 7-5"/></svg><span><b>Restaurante El Puerto</b><em>Pedido para el jueves</em></span><span class="app__der"><time>08:31</time><i class="l">Listo</i></span></li><li><svg class="i-pdf" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 2.500h6.500L15.500 6.500V17.500H5Z"/><path d="M11.500 2.500v4h4M7.500 10.500h5M7.500 13.500h3.500"/></svg><span><b>Hotel Miramar</b><em>pedido_2212.pdf</em></span><span class="app__der"><time>08:15</time><i class="l">Listo</i></span></li><li><svg class="i-xls" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="14" height="14" rx="2"/><path d="M3 8h14M3 12.500h14M8.500 8v9"/></svg><span><b>Cafetería Centro</b><em>Hoja de reposición</em></span><span class="app__der"><time>07:58</time><i class="l">Listo</i></span></li><li><svg class="i-wa" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2.800a7.200 7.200 0 0 0-6.200 10.900L2.900 17.100l3.500-.9A7.200 7.200 0 1 0 10 2.800Z"/><path d="M7.500 7.300c.1 2.700 2.400 5 5.200 5.200"/></svg><span><b>Bodeguilla Sur</b><em>ponme lo de la semana pasada</em></span><span class="app__der"><time>07:40</time><i class="d">2 dudas</i></span></li><li><svg class="i-co" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.500" y="4.500" width="15" height="11" rx="2"/><path d="m3 6 7 5 7-5"/></svg><span><b>Mesón Los Arcos</b><em>Reposición de bebidas</em></span><span class="app__der"><time>07:22</time><i class="l">Listo</i></span></li></ul></div>
+            <div class="app__det" aria-hidden="true">
+              <div class="app__cab"><div><b>Bar La Esquina</b><span>WhatsApp, hoy a las 08:42</span></div><span class="falso">Aprobar pedido</span></div>
+              <div class="app__msg"><div class="burbuja">Buenas! <span class="lee d1">3 cajas del crianza de siempre</span>, <span class="lee d2">2 de blanco</span> y <span class="lee d3">una de rosado</span><span class="burbuja__hora">08:42 <svg viewBox="0 0 16 11" fill="none" aria-hidden="true"><path d="m1 6 3 3.500L10.500 1.500M7.500 9l.6.5L14.800 1.500" stroke="currentColor" stroke-width="1.500" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div></div>
+              <div class="app__tabla">
+                <div class="mini__fila mini__tit"><span>Código</span><span>Producto</span><span>Cantidad</span><span>Estado</span></div>
+              <div class="mini__fila d1"><span>4012</span><span>Tinto Crianza Rioja</span><b>3 cajas</b><span class="estado estado--seguro"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m3 8.500 3.300 3.300L13 5" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg>Seguro</span></div>
+              <div class="mini__fila d2"><span>4101</span><span>Blanco Verdejo Rueda</span><b>2 cajas</b><span class="estado estado--revisar"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 3.500v5.200" stroke="currentColor" stroke-width="2.400" stroke-linecap="round"/><circle cx="8" cy="12.300" r="1.400" fill="currentColor"/></svg>Revisar</span></div>
+                <div class="app__duda d2">¿Qué blanco? En catálogo hay Verdejo y Viura. <span class="falso falso--sel">Blanco Verdejo Rueda</span></div>
+              <div class="mini__fila d3"><span>4201</span><span>Rosado Garnacha Navarra</span><b>1 caja</b><span class="estado estado--seguro"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m3 8.500 3.300 3.300L13 5" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg>Seguro</span></div>
+              </div>
+            </div>
+          </div>
+          <figcaption>Pantalla de muestra con datos de ejemplo</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ============ COMPATIBILIDAD ============ -->
+    <section class="compat" id="compatibilidad" aria-labelledby="t-compat">
+      <div class="contenedor">
+        <h2 id="t-compat">Archivos listos para importar en el programa que ya usas</h2>
+        <ul><li>Sage</li><li>Business Central</li><li>A3</li><li>Holded</li><li>Odoo</li></ul>
+        <p>Lo comprobamos con tu programa durante el piloto. Las marcas son de sus titulares: no tenemos relación comercial ni integración oficial con ellos.</p>
+      </div>
+    </section>
+
+    <!-- ============ CÓMO FUNCIONA ============ -->
+    <section class="seccion" id="como-funciona">
+      <div class="contenedor">
+        <div class="entrada">
+          <h2>Cómo funciona</h2>
+          <p>La puesta en marcha corre de nuestra cuenta. Tú aportas el catálogo y unos pedidos de muestra.</p>
+        </div>
+        <ol class="pasos">
+          <li>
+            <div class="bento__vista" aria-hidden="true"><div class="papel alias"><div class="alias__t"><span>Lo que escriben</span><span>Tu código</span></div><div><q>el crianza de siempre</q><svg class="fl" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.500 2.500 3.500 3.500-3.500 3.500"/></svg><b>4012</b></div><div><q>codos del 22</q><svg class="fl" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.500 2.500 3.500 3.500-3.500 3.500"/></svg><b>10222</b></div><div><q>cordón negro largo</q><svg class="fl" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.500 2.500 3.500 3.500-3.500 3.500"/></svg><b>CO-402</b></div><div><q>patatas</q><svg class="fl" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.500 2.500 3.500 3.500-3.500 3.500"/></svg><b>FR-05</b></div></div></div>
+            <div class="pasos__txt">
+              <h3>Nos das tu catálogo</h3>
+              <p>Una exportación de tu programa y unos cuantos pedidos antiguos. Con eso aprende cómo llama cada cliente a cada producto.</p>
+            </div>
+          </li>
+          <li>
+            <div class="bento__vista canales" aria-hidden="true"><div class="burbuja">necesito para mañana 20 codos de 22 y 3 rollos de teflón<span class="burbuja__hora">19:06 <svg viewBox="0 0 16 11" fill="none" aria-hidden="true"><path d="m1 6 3 3.500L10.500 1.500M7.500 9l.6.5L14.800 1.500" stroke="currentColor" stroke-width="1.500" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div><div class="papel"><svg class="i-co" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.500" y="4.500" width="15" height="11" rx="2"/><path d="m3 6 7 5 7-5"/></svg><span><b>Pedido comedor</b>Buenos días: os paso lo de esta semana</span></div><div class="papel"><svg class="i-pdf" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 2.500h6.500L15.500 6.500V17.500H5Z"/><path d="M11.500 2.500v4h4M7.500 10.500h5M7.500 13.500h3.500"/></svg><span><b>pedido_2212.pdf</b>Hotel Miramar</span></div></div>
+            <div class="pasos__txt">
+              <h3>Los pedidos llegan como siempre</h3>
+              <p>Mensajes, fotos, correos, PDF o Excel. Tus clientes no cambian nada.</p>
+            </div>
+          </li>
+          <li>
+            <div class="bento__vista" aria-hidden="true"><div class="papel revisa"><div class="revisa__c"><span class="estado estado--revisar"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 3.500v5.200" stroke="currentColor" stroke-width="2.400" stroke-linecap="round"/><circle cx="8" cy="12.300" r="1.400" fill="currentColor"/></svg>Revisar</span><span>«2 de blanco»</span></div><p>Hay dos blancos que encajan. ¿Cuál es?</p><ul><li class="si"><i></i>Blanco Verdejo Rueda<b>4101</b></li><li><i></i>Blanco Viura Rioja<b>4102</b></li></ul></div></div>
+            <div class="pasos__txt">
+              <h3>Se preparan solos y tú los revisas</h3>
+              <p>Las líneas claras salen listas. Las dudosas van marcadas, con el motivo. Decides tú.</p>
+            </div>
+          </li>
+          <li>
+            <div class="bento__vista" aria-hidden="true"><div class="papel hoja"><div class="hoja__c"><svg class="i-xls" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="14" height="14" rx="2"/><path d="M3 8h14M3 12.500h14M8.500 8v9"/></svg><b>pedido_ejemplo.csv</b><span class="falso">Descargar</span></div><table><tr><th>codigo</th><th>descripcion</th><th>cantidad</th><th>unidad</th></tr><tr><td>4012</td><td>Tinto Crianza Rioja 75 cl</td><td>3</td><td>caja</td></tr><tr><td>4101</td><td>Blanco Verdejo Rueda 75 cl</td><td>2</td><td>caja</td></tr><tr><td>4201</td><td>Rosado Garnacha Navarra 75 cl</td><td>1</td><td>caja</td></tr></table></div></div>
+            <div class="pasos__txt">
+              <h3>Los importas en tu programa</h3>
+              <p>Apruebas con un clic y tienes el archivo preparado para tu ERP, con tus códigos.</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ============ POR QUÉ FIARTE ============
+         [PENDIENTE] Propuesta, confírmala: son compromisos del servicio. Todo esto se puede probar en demo.html -->
+    <section class="seccion" id="confianza">
+      <div class="contenedor fiar">
+        <div class="fiar__vista" aria-hidden="true"><div class="papel fiar__p"><small>Restaurante Casa Lola · Correo</small><b>¿Qué es «ribera»?</b><p>Las últimas 4 veces fue Ribera Roble.</p><span class="si">Ribera Roble</span><span>Ribera Crianza</span></div><div class="papel fiar__d"><span>«ribera» es Ribera Roble. No te lo volveré a preguntar.</span><u>Deshacer</u></div></div>
+        <div>
+          <h2>Te pregunta, no adivina</h2>
+          <ul class="fiar__l">
+            <li><h3>Una pregunta cada vez</h3><p>Nada de pantallas llenas. Contestas y pasas a la siguiente.</p></li>
+            <li><h3>Te dice por qué</h3><p>Cada producto lleva su motivo, y el mensaje original siempre a la vista.</p></li>
+            <li><h3>Todo se puede deshacer</h3><p>Y queda apuntado qué se cambió y a qué hora.</p></li>
+            <li><h3>Aprende de ti</h3><p>Lo que le aclaras no te lo repite. Si te equivocas, le dices que lo olvide.</p></li>
+            <li><h3>Vale para todo el equipo</h3><p>Letra grande y un botón para escuchar la pregunta.</p></li>
+          </ul>
+          <p class="mas__pie"><a class="boton boton--principal" href="demo.html">Probarlo ahora <svg class="fl" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.500 2.500 3.500 3.500-3.500 3.500"/></svg></a></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ QUÉ MÁS HACE ============
+         [PENDIENTE] Propuesta, confírmala (también fotos): son funciones nuevas del servicio.
+         Deja solo las que vayas a ofrecer. También salen en Precios y en demo.html -->
+    <section class="seccion" id="que-mas">
+      <div class="contenedor">
+        <div class="entrada">
+          <h2>No se queda en leer el pedido</h2>
+          <p>También te ayuda con lo de antes y lo de después. Todo va incluido en el plan.</p>
+        </div>
+        <div class="mas">
+          <section>
+            <h3>Al recibir el pedido</h3>
+            <ul><li><h4>Avisa cuando algo no cuadra</h4><p>Cantidades raras, pedidos repetidos o género que no alcanza.</p></li><li><h4>Aplica el precio de cada cliente</h4><p>Con su tarifa y tus ofertas. Si vendes con poco margen, te avisa.</p></li><li><h4>Deja escrita la respuesta</h4><p>Confirma lo que va y pregunta lo que falta. La envías tú.</p></li></ul>
+          </section>
+          <section>
+            <h3>Con tus clientes</h3>
+            <ul><li><h4>Recuerda y sugiere</h4><p>Repite lo de siempre con un toque y ve qué más podrías ofrecerles.</p></li><li><h4>Ve quién no ha pedido</h4><p>Y te prepara el mensaje para escribirle.</p></li><li><h4>Vigila lo que te deben</h4><p>Lo sabes antes de servir. El recordatorio ya está escrito.</p></li></ul>
+          </section>
+          <section>
+            <h3>Al cerrar el día</h3>
+            <ul><li><h4>Hoja de almacén</h4><p>Todo lo aprobado, sumado. Y el pedido al proveedor de lo que se acaba.</p></li><li><h4>Rutas de reparto</h4><p>Por zona y día, con las notas de cada cliente y el mensaje para el repartidor.</p></li><li><h4>Resumen del mes</h4><p>Qué se vende más, con qué margen, y qué clientes van a menos.</p></li></ul>
+          </section>
+        </div>
+        <p class="mas__pie"><a class="boton boton--borde" href="demo.html">Verlo en la demo <svg class="fl" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.500 2.500 3.500 3.500-3.500 3.500"/></svg></a></p>
+      </div>
+    </section>
+
+    <!-- ============ SECTORES ============
+         Las fotos son de Mixkit, con licencia libre para uso comercial. -->
+    <section class="seccion" id="sectores">
+      <div class="contenedor">
+        <div class="entrada">
+          <h2>Si te hacen pedidos, te sirve</h2>
+          <p>Trabaja con tu catálogo, sea el que sea. Aquí tienes cuatro ejemplos.</p>
+        </div>
+        <div class="sectores">
+          <article class="sector">
+            <div class="sector__foto"><img src="assets/fotos/vino.webp" width="800" height="600" alt="" loading="lazy"><p class="burbuja">6 cajas de crianza, 2 de manzanilla y una de tónica</p></div>
+            <h3>Vino y bebidas</h3>
+            <p>Añadas, formatos y «el de siempre». Botellas sueltas y cajas en el mismo mensaje.</p>
+            <a href="leer.html?sector=vino">Probar con este sector <svg class="fl" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.500 2.500 3.500 3.500-3.500 3.500"/></svg></a>
+          </article>
+          <article class="sector">
+            <div class="sector__foto"><img src="assets/fotos/alimentacion.webp" width="800" height="600" alt="" loading="lazy"><p class="burbuja">2 cajas de tomate pera, un saco de patatas y 3 kilos de cebolla</p></div>
+            <h3>Alimentación</h3>
+            <p>Cajas, sacos y kilos en el mismo mensaje. Y dos aceites que se llaman igual.</p>
+            <a href="leer.html?sector=alimentacion">Probar con este sector <svg class="fl" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.500 2.500 3.500 3.500-3.500 3.500"/></svg></a>
+          </article>
+          <article class="sector">
+            <div class="sector__foto"><img src="assets/fotos/calzado.webp" width="800" height="600" alt="" loading="lazy"><p class="burbuja">mocasín negro: 2 del 41, 3 del 42 y 10 pares de cordón marrón</p></div>
+            <h3>Calzado y componentes</h3>
+            <p>Curvas de tallas, colores y modelos con apodo. Cada talla, en su línea.</p>
+            <a href="leer.html?sector=calzado">Probar con este sector <svg class="fl" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.500 2.500 3.500 3.500-3.500 3.500"/></svg></a>
+          </article>
+          <article class="sector">
+            <div class="sector__foto"><img src="assets/fotos/herramientas.webp" width="800" height="600" alt="" loading="lazy"><p class="burbuja">15 codos de 22, 3 rollos de cable de 2,5 y dos llaves de escuadra</p></div>
+            <h3>Fontanería y electricidad</h3>
+            <p>Medidas, pulgadas y metros. Un codo de 22 no es un codo de 28.</p>
+            <a href="leer.html?sector=fontaneria">Probar con este sector <svg class="fl" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.500 2.500 3.500 3.500-3.500 3.500"/></svg></a>
+          </article>
+        </div>
+        <div class="otros">
+          <div>
+            <h3>¿Y el tuyo?</h3>
+            <p>Si vendes con referencias y te escriben los pedidos, encaja: ferretería, construcción, recambios, hostelería, limpieza, papelería, textil, cosmética, farmacia, embalaje, jardinería, iluminación…</p>
+          </div>
+          <a class="boton boton--borde" href="leer.html?sector=tuyo">Probar con mis productos <svg class="fl" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.500 2.500 3.500 3.500-3.500 3.500"/></svg></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ EL PROBLEMA Y LA CALCULADORA ============
+         Los valores iniciales y los días laborables están en js/config.js -->
+    <section class="seccion" id="ahorro">
+      <div class="contenedor">
+        <div class="entrada">
+          <h2>Copiar pedidos a mano sale caro</h2>
+          <p>Y basta un código mal para que haya una llamada, una recogida, un abono y otro reparto. Pon tus números.</p>
+        </div>
+        <div class="calc sube" id="calculadora">
+          <div class="calc__datos">
+            <div class="calc__campo">
+              <label for="c-pedidos">Pedidos al día</label>
+              <div class="calc__linea">
+                <input type="range" id="c-pedidos-r" min="1" max="150" value="25" aria-label="Pedidos al día (deslizador)">
+                <span class="calc__valor"><input type="number" id="c-pedidos" min="1" max="1000" value="25" inputmode="numeric"></span>
+              </div>
+            </div>
+            <div class="calc__campo">
+              <label for="c-minutos">Minutos por pedido</label>
+              <div class="calc__linea">
+                <input type="range" id="c-minutos-r" min="1" max="20" value="5" aria-label="Minutos por pedido (deslizador)">
+                <span class="calc__valor"><input type="number" id="c-minutos" min="1" max="120" value="5" inputmode="numeric">min</span>
+              </div>
+            </div>
+            <div class="calc__campo">
+              <label for="c-coste">Coste por hora de quien los teclea</label>
+              <div class="calc__linea">
+                <input type="range" id="c-coste-r" min="10" max="40" value="18" aria-label="Coste por hora (deslizador)">
+                <span class="calc__valor"><input type="number" id="c-coste" min="1" max="200" value="18" inputmode="numeric">€/h</span>
+              </div>
+            </div>
+          </div>
+          <div class="calc__res" aria-live="polite" aria-atomic="true">
+            <dl class="calc__grandes">
+              <div><dt>Horas al mes tecleando</dt><dd><span id="r-horas">44</span> h</dd></div>
+              <div><dt>Lo que te cuestan</dt><dd><span id="r-euros">788</span> €</dd></div>
+            </dl>
+            <div class="barras">
+              <div>
+                <div class="barra__txt">Teclear a mano <b><span id="r-mano">788</span> €/mes</b></div>
+                <div class="barra__pista"><i id="b-mano"></i></div>
+              </div>
+              <div>
+                <div class="barra__txt">Plan Estándar <b><span data-cfg="precioMes">290</span> €/mes</b></div>
+                <div class="barra__pista"><i class="acento" id="b-plan"></i></div>
+              </div>
+            </div>
+            <p class="calc__saldo" id="r-saldo"></p>
+          </div>
+        </div>
+        <p class="calc__nota">Es una estimación, con <span data-cfg="diasLaborablesMes">21</span> días laborables al mes y precios sin IVA. No descuenta el rato que dedicarás a revisar los pedidos ni incluye la puesta en marcha (<span data-cfg="precioAlta">900</span> €, una vez).</p>
+      </div>
+    </section>
+
+    <!-- ============ PRECIOS ============
+         Las cifras se cambian en js/config.js -->
+    <section class="seccion" id="precios">
+      <div class="contenedor">
+        <div class="entrada">
+          <h2>Precios</h2>
+          <p>Primero lo pruebas con tus pedidos. Después decides.</p>
+        </div>
+        <div class="precios">
+          <article class="precio">
+            <h3>Piloto</h3>
+            <p class="precio__cifra">Gratis</p>
+            <p class="precio__sub"><span data-cfg="diasPiloto">30</span> días con tus pedidos reales, sin compromiso.</p>
+            <ul>
+              <li><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m3 8.500 3.300 3.300L13 5" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Tu catálogo cargado</span></li>
+              <li><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m3 8.500 3.300 3.300L13 5" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Pedidos reales de tus clientes</span></li>
+              <li><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m3 8.500 3.300 3.300L13 5" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Prueba de importación en tu programa</span></li>
+            </ul>
+            <a class="boton boton--borde" href="#contacto">Quiero el piloto</a>
+          </article>
+          <article class="precio precio--marcado">
+            <h3>Estándar</h3>
+            <p class="precio__cifra num"><span data-cfg="precioMes">290</span> € <small>al mes</small></p>
+            <p class="precio__sub">Más <span data-cfg="precioAlta">900</span> € de puesta en marcha, una sola vez.</p>
+            <ul>
+              <li><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m3 8.500 3.300 3.300L13 5" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Hasta <span data-cfg="pedidosIncluidos">600</span> pedidos al mes</span></li>
+              <li><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m3 8.500 3.300 3.300L13 5" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Catálogo y alias de tus clientes, siempre al día</span></li>
+              <li><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m3 8.500 3.300 3.300L13 5" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Archivo listo para importar en tu ERP</span></li>
+              <li><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m3 8.500 3.300 3.300L13 5" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Avisos, respuestas, tarifas y cobros</span></li>
+              <li><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m3 8.500 3.300 3.300L13 5" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Almacén, rutas y resumen del mes</span></li>
+              <li><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m3 8.500 3.300 3.300L13 5" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Soporte por WhatsApp y correo</span></li>
+            </ul>
+            <a class="boton boton--principal" href="demo.html">Probar la demo</a>
+          </article>
+          <article class="precio">
+            <h3>A medida</h3>
+            <p class="precio__cifra">Hablemos</p>
+            <p class="precio__sub">Para quien mueve más volumen o tiene necesidades propias.</p>
+            <ul>
+              <li><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m3 8.500 3.300 3.300L13 5" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Más pedidos al mes</span></li>
+              <li><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m3 8.500 3.300 3.300L13 5" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Varios almacenes</span></li>
+              <li><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m3 8.500 3.300 3.300L13 5" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Integración directa con tu programa</span></li>
+            </ul>
+            <a class="boton boton--borde" href="#contacto">Cuéntanos tu caso</a>
+          </article>
+        </div>
+        <p class="precios__pie">Sin permanencia. Cancela cuando quieras.<span>Precios sin IVA.</span></p>
+      </div>
+    </section>
+
+    <!-- ============ SEGURIDAD Y DATOS ============ -->
+    <section class="seccion" id="seguridad">
+      <div class="contenedor">
+        <div class="datos">
+        <div>
+          <h2>Tus datos, bajo control</h2>
+          <p>Un pedido dice mucho de tu negocio: quién te compra, qué y cuánto. Lo tratamos con ese cuidado.</p>
+        </div>
+        <ul class="garantias">
+          <li><h3>Siempre lo revisa una persona</h3><p>Ningún pedido entra en tu programa sin que alguien de tu equipo lo apruebe.</p></li>
+          <li><h3>Tratamiento según el RGPD</h3><p>Tus datos y los de tus clientes se tratan conforme al Reglamento General de Protección de Datos.</p></li>
+          <li><h3>Contrato de encargado del tratamiento</h3><p>Lo firmamos antes de recibir el primer dato, también en el piloto.</p></li>
+          <li><h3>Solo para tus pedidos</h3><p>Usamos tu catálogo y tus pedidos para preparar los tuyos. No los cedemos ni los mezclamos con los de otras empresas.</p></li>
+          <li><h3>Los borras cuando quieras</h3><p>Nos lo pides y eliminamos tus datos. Sin formularios eternos.</p></li>
+          <li><h3>Dónde se guardan</h3><p>Te decimos por escrito dónde se guardan y qué proveedores usamos antes de que nos pases nada.</p><!-- [PENDIENTE DE CONFIRMAR] Cuando esté decidido, pon aquí el país de los servidores y el proveedor de IA --></li>
+        </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PREGUNTAS FRECUENTES ============
+         Los datos para Google (FAQPage) se crean solos a partir de este texto. -->
+    <section class="seccion" id="preguntas">
+      <div class="contenedor preguntas">
+        <div class="entrada">
+          <h2>Preguntas frecuentes</h2>
+          <p>¿Te queda alguna? <a href="#contacto">Escríbenos</a> y te contestamos.</p>
+        </div>
+        <div>
+          <details><summary>¿Sirve para mi sector?</summary><p>Si vendes productos con referencia y tus clientes te mandan los pedidos por escrito, en principio sí. Trabajamos con tu catálogo, no con uno fijo. Puedes probarlo ya con unos productos tuyos <a href="leer.html?sector=tuyo">aquí</a> y lo confirmamos con pedidos reales en el piloto.</p></details>
+          <details><summary>¿Tengo que cambiar de programa?</summary><p>No. Sigues con tu ERP. Preparamos un archivo con el formato que tu programa admite para importar pedidos. Lo comprobamos contigo durante el piloto.</p></details>
+          <details><summary>¿Mis clientes tienen que hacer algo distinto?</summary><p>No. Siguen escribiendo por WhatsApp, por correo o como lo hagan hoy, con sus palabras de siempre.</p></details>
+          <details><summary>¿Y si la IA se equivoca?</summary><p>Puede pasar, y por eso nada entra sin revisión. Cada línea lleva un indicador: segura, por revisar o no encontrada. Ves el texto original al lado, corriges lo que haga falta y apruebas. Las correcciones sirven para acertar más la próxima vez.</p></details>
+          <details><summary>¿Cuánto se tarda en empezar?</summary><p>Necesitamos tu catálogo y unos cuantos pedidos antiguos. Al verlos te damos una fecha concreta: depende de cuántos productos tengas y de cómo venga la exportación. Los <span data-cfg="diasPiloto">30</span> días del piloto empiezan a contar cuando está todo listo.</p></details>
+          <details><summary>¿Qué pasa con mis datos?</summary><p>Son tuyos. Los usamos solo para preparar tus pedidos, con un contrato de encargado del tratamiento firmado. Si te vas, los borramos. Tienes el detalle en la <a href="legal/privacidad.html">política de privacidad</a>.</p></details>
+          <details><summary>¿Y si me piden por teléfono?</summary><p>Lo escribes tú mientras te lo dicen y sale preparado como los demás, con las mismas comprobaciones.</p></details>
+          <details><summary>¿Y con pedidos escritos a mano y fotografiados?</summary><p>Depende de la letra y de la foto. Lo probamos con pedidos tuyos durante el piloto y te decimos con claridad si sale a cuenta. Lo que no se lea bien se marca para revisar.</p></details>
+          <details><summary>¿Qué pasa si mi catálogo cambia?</summary><p>Nos mandas la nueva exportación y lo actualizamos. Altas, bajas y cambios de código entran en la cuota mensual.</p></details>
+          <details><summary>¿Qué pasa si un cliente pide algo que no tengo?</summary><p>La línea sale en rojo, como no encontrada. La asignas a otro producto o la quitas. Nunca se rellena con lo primero que se parezca.</p></details>
+          <details><summary>¿Hay permanencia?</summary><p>No. Pagas mes a mes y cancelas cuando quieras. El piloto termina a los <span data-cfg="diasPiloto">30</span> días y no se convierte en suscripción si tú no lo pides.</p></details>
+          <details><summary>¿Cómo se paga?</summary><p>Con factura mensual, más IVA, por domiciliación bancaria o transferencia. La puesta en marcha se factura una vez, al contratar.<!-- [PENDIENTE] Propuesta, confírmala: forma de pago --></p></details>
+          <details><summary>¿Mi empresa es demasiado pequeña para esto?</summary><p>Haz la cuenta en la <a href="#ahorro">calculadora</a>. Si recibes pocos pedidos al día, puede que no te compense, y te lo diremos.</p></details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ LLAMADA FINAL ============
+         Foto de Mixkit, con licencia libre para uso comercial -->
+    <section class="llamada">
+      <div class="contenedor">
+        <div class="llamada__foto">
+          <img src="assets/fotos/almacen.webp" width="1600" height="800" alt="" loading="lazy">
+          <div>
+            <h2>Pruébalo con una mañana de pedidos</h2>
+            <p>Siete pedidos de ejemplo, ya leídos. Revísalos, contesta y prepara el reparto.</p>
+            <a class="boton boton--claro" href="demo.html">Probar la demo <svg class="fl" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.500 2.500 3.500 3.500-3.500 3.500"/></svg></a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ CONTACTO ============
+         Si hay ID de Formspree en js/config.js, llega por correo. Si no, abre WhatsApp con los datos escritos. -->
+    <section class="seccion" id="contacto">
+      <div class="contenedor contacto">
+        <div>
+          <h2>¿Lo vemos con tus pedidos?</h2>
+          <p class="entrada" style="margin:16px 0 0;color:var(--gris)">Cuéntanos cómo te llegan los pedidos y te decimos si encaja.</p>
+          <dl class="contacto__datos">
+            <div><dt>WhatsApp</dt><dd><a data-enlace="whatsapp" href="#contacto"><span data-cfg="telefono">670 371 237</span></a></dd></div>
+            <div data-si="email" hidden><dt>Correo</dt><dd><a data-enlace="email" href="#contacto"><span data-cfg="email">[PENDIENTE: correo]</span></a></dd></div>
+          </dl>
+          <!-- Quién hay detrás. [PENDIENTE] Cuando quieras, añade una o dos frases sobre ti y pon tu foto encima del título:
+               <img class="sobre__foto" src="assets/foto.webp" width="220" height="220" alt="Tu nombre"> -->
+          <div class="sobre" id="sobre-mi">
+            <h3>Quién hay detrás</h3>
+            <p>Soy <span data-cfg="nombreCorto">Marcos</span><span data-si="ciudad" hidden>, de <span data-cfg="ciudad">[PENDIENTE: ciudad]</span></span>. He montado este servicio para que las distribuidoras dejen de copiar pedidos a mano.</p>
+            <p>Cuando escribas, te contesto yo.</p>
+          </div>
+        </div>
+        <form class="formulario" id="formulario" method="post" novalidate>
+          <div class="campo">
+            <label for="f-nombre">Nombre</label>
+            <input id="f-nombre" name="nombre" autocomplete="name" required aria-describedby="e-nombre">
+            <p class="error" id="e-nombre"></p>
+          </div>
+          <div class="campo">
+            <label for="f-empresa">Empresa</label>
+            <input id="f-empresa" name="empresa" autocomplete="organization" required aria-describedby="e-empresa">
+            <p class="error" id="e-empresa"></p>
+          </div>
+          <div class="campo">
+            <label for="f-email">Correo</label>
+            <input id="f-email" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="e-email">
+            <p class="error" id="e-email"></p>
+          </div>
+          <div class="campo">
+            <label for="f-telefono">Teléfono</label>
+            <input id="f-telefono" name="telefono" type="tel" autocomplete="tel" inputmode="tel" required aria-describedby="e-telefono">
+            <p class="error" id="e-telefono"></p>
+          </div>
+          <div class="campo">
+            <label for="f-sector">Sector</label>
+            <select id="f-sector" name="sector" required aria-describedby="e-sector">
+              <option value="">Elige uno</option>
+              <option>Vino y bebidas</option><option>Alimentación</option><option>Calzado y componentes</option><option>Fontanería y electricidad</option><option>Ferretería y bricolaje</option><option>Material de construcción</option><option>Recambios y neumáticos</option><option>Hostelería y menaje</option><option>Limpieza e higiene</option><option>Papelería y oficina</option><option>Textil y ropa laboral</option><option>Peluquería y cosmética</option><option>Farmacia y parafarmacia</option><option>Embalaje</option><option>Jardinería y agro</option><option>Mascotas</option><option>Material sanitario</option><option>Iluminación</option><option>Juguete y regalo</option><option>Otro</option>
+            </select>
+            <p class="error" id="e-sector"></p>
+          </div>
+          <div class="campo">
+            <label for="f-pedidos">¿Cuántos pedidos recibís al día?</label>
+            <select id="f-pedidos" name="pedidos_dia" required aria-describedby="e-pedidos">
+              <option value="">Elige un rango</option>
+              <option>Menos de 10</option><option>De 10 a 25</option><option>De 26 a 50</option><option>De 51 a 100</option><option>Más de 100</option>
+            </select>
+            <p class="error" id="e-pedidos"></p>
+          </div>
+          <div class="campo campo--ancho">
+            <label for="f-mensaje">Mensaje <i>(opcional)</i></label>
+            <textarea id="f-mensaje" name="mensaje" placeholder="Por ejemplo: nos llegan por WhatsApp y usamos Sage"></textarea>
+          </div>
+          <!-- Campo trampa contra el correo basura. No lo borres. -->
+          <div class="formulario__trampa" aria-hidden="true"><label for="f-gotcha">No rellenar</label><input id="f-gotcha" name="_gotcha" tabindex="-1" autocomplete="off"></div>
+          <div class="campo campo--ancho">
+            <label class="casilla"><input type="checkbox" id="f-privacidad" name="acepta_privacidad" value="Sí" required aria-describedby="e-privacidad"><span>He leído y acepto la <a href="legal/privacidad.html" target="_blank" rel="noopener">política de privacidad<span class="solo-lector"> (se abre en otra pestaña)</span></a>.</span></label>
+            <p class="error" id="e-privacidad"></p>
+          </div>
+          <div class="campo campo--ancho" id="f-resultado" role="status" tabindex="-1" hidden></div>
+          <div class="campo campo--ancho"><button class="boton boton--principal" type="submit">Enviar solicitud</button></div>
+          <p class="campo--ancho formulario__legal">Responsable: <span data-cfg="titular">Marcos del Río</span>. Usamos tus datos para contestarte y preparar el piloto. Puedes acceder a ellos, corregirlos o borrarlos escribiendo a <span data-cfg="contacto">nuestro WhatsApp, 670 371 237</span>.</p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ PIE ============ -->
+  <footer class="pie">
+    <div class="contenedor">
+      <div class="pie__rejilla">
+        <div>
+          <a class="logo" href="#contenido">
+            <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M1.500 13C8 11.500 12 14.500 13.800 19.800 17 11.500 22.500 6 31 4 25.500 9 21.500 15.500 18.500 23.500 17 27.500 11.500 28.500 9.500 24.500 7.800 20 5.500 16 1.500 13Z" fill="#0b7a5b"/></svg>
+            <span data-cfg="nombre">Samaritano</span>
+          </a>
+          <p>Pedidos preparados solos para distribuidores y mayoristas. Tú solo los revisas.</p>
+        </div>
+        <nav aria-labelledby="pie-web">
+          <h2 id="pie-web">La web</h2>
+          <ul>
+            <li><a href="#como-funciona">Cómo funciona</a></li>
+            <li><a href="#sectores">Sectores</a></li>
+            <li><a href="#precios">Precios</a></li>
+            <li><a href="#preguntas">Preguntas</a></li>
+            <li><a href="#contacto">Contacto</a></li>
+            <li><a href="demo.html">Demo</a></li>
+            <li><a data-enlace="acceso" href="entrar.html">Iniciar sesión</a></li>
+          </ul>
+        </nav>
+        <nav aria-labelledby="pie-legal">
+          <h2 id="pie-legal">Legal</h2>
+          <ul>
+            <li><a href="legal/aviso-legal.html">Aviso legal</a></li>
+            <li><a href="legal/privacidad.html">Política de privacidad</a></li>
+            <li><a href="legal/cookies.html">Política de cookies</a></li>
+            <li><a href="legal/condiciones.html">Condiciones del servicio</a></li>
+            <li><button type="button" data-cookies>Cambiar cookies</button></li>
+          </ul>
+        </nav>
+        <div>
+          <h2>Contacto</h2>
+          <ul>
+            <li data-si="email" hidden><a data-enlace="email" href="#contacto"><span data-cfg="email">[PENDIENTE: correo]</span></a></li>
+            <li><a data-enlace="telefono" href="#contacto"><span data-cfg="telefono">670 371 237</span></a></li>
+          </ul>
+        </div>
+      </div>
+      <p class="pie__fin">© 2026 <span data-cfg="nombre">Samaritano</span></p>
+    </div>
+  </footer>
+
+  <!-- Botón flotante de WhatsApp. El teléfono y el mensaje se cambian en js/config.js -->
+  <aside aria-label="WhatsApp">
+  <a class="whatsapp" data-enlace="whatsapp" href="#contacto" aria-label="Escríbenos por WhatsApp">
+    <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 4a12 12 0 0 0-10.3 18.1L4 28l6.1-1.6A12 12 0 1 0 16 4Z" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M12.1 10.2c.5-.2 1-.1 1.2.4l.9 2c.1.4 0 .8-.2 1l-.8.9c.9 1.8 2.300 3.200 4.200 4.100l1-.9c.3-.3.7-.3 1-.2l1.900.9c.5.200.600.700.400 1.200-.5 1.400-1.900 2.200-3.300 1.900-4.200-.9-7.300-4-8.100-8.100-.2-1.400.500-2.700 1.800-3.200Z" fill="currentColor"/></svg>
+  </a>
+  </aside>
+
+  <script src="js/config.js" defer></script>
+  <script src="js/calculadora.js" defer></script>
+  <script src="js/formulario.js" defer></script>
+  <script src="js/cookies.js" defer></script>
+  <script src="js/main.js" defer></script>
+</body>
+</html>

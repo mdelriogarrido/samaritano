@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Título y descripción: lo que se ve en Google -->
+  <title>Iniciar sesión | Samaritano</title>
+  <meta name="description" content="Entra en tu cuenta para revisar los pedidos.">
+  <meta name="robots" content="noindex">
+
+  <!-- Cómo se ve al compartir el enlace (WhatsApp, LinkedIn, X) -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:site_name" content="Samaritano">
+  <meta property="og:title" content="Iniciar sesión | Samaritano">
+  <meta property="og:description" content="Entra en tu cuenta para revisar los pedidos.">
+  <meta property="og:url" content="https://samaritano.es/entrar">
+  <meta property="og:image" content="https://samaritano.es/assets/compartir.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Un pedido de WhatsApp convertido en una tabla lista para importar">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Iniciar sesión | Samaritano">
+  <meta name="twitter:description" content="Entra en tu cuenta para revisar los pedidos.">
+  <meta name="twitter:image" content="https://samaritano.es/assets/compartir.png">
+  <!-- Iconos -->
+  <link rel="icon" href="favicon.ico" sizes="32x32">
+  <link rel="icon" href="assets/iconos/icono.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/iconos/apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <meta name="theme-color" content="#123f36">
+  <link rel="preload" href="assets/fuentes/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body class="acceso">
+  <main id="contenido">
+    <div class="acceso__forma">
+      <a class="logo" href="index.html">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M1.500 13C8 11.500 12 14.500 13.800 19.800 17 11.500 22.500 6 31 4 25.500 9 21.500 15.500 18.500 23.500 17 27.500 11.500 28.500 9.500 24.500 7.800 20 5.500 16 1.500 13Z" fill="#0b7a5b"/></svg>
+        <span data-cfg="nombre">Samaritano</span>
+      </a>
+      <div class="acceso__caja">
+        <h1>Inicia sesión</h1>
+        <p>Entra para revisar los pedidos del día.</p>
+        <!-- Este formulario todavía no conecta con ningún programa: no envía ni guarda nada.
+             Cuando tengas la aplicación, escribe su dirección en URL_ACCESO (js/config.js)
+             y los botones "Iniciar sesión" llevarán directamente a ella. -->
+        <form id="acceso" novalidate>
+          <div class="campo">
+            <label for="a-email">Correo</label>
+            <input id="a-email" type="email" autocomplete="username" aria-describedby="a-error">
+          </div>
+          <div class="campo">
+            <label for="a-clave">Contraseña</label>
+            <input id="a-clave" type="password" autocomplete="current-password" aria-describedby="a-error">
+          </div>
+          <p class="error" id="a-error" role="alert"></p>
+          <button class="boton boton--principal" type="submit">Entrar</button>
+        </form>
+        <div class="acceso__o"><span>o</span></div>
+        <a class="boton boton--borde" href="demo.html">Entrar en la demo</a>
+        <p class="acceso__alta">¿Aún no tienes cuenta? <a href="index.html#contacto">Escríbenos</a></p>
+      </div>
+      <p class="acceso__legal"><a href="legal/privacidad.html">Privacidad</a> <a href="legal/aviso-legal.html">Aviso legal</a></p>
+    </div>
+    <div class="acceso__foto" aria-hidden="true">
+      <img src="assets/fotos/almacen.webp" width="1600" height="800" alt="">
+      <p>Tus pedidos, preparados solos.<br>Tú solo los revisas.</p>
+    </div>
+  </main>
+  <script src="js/config.js" defer></script>
+  <script src="js/acceso.js" defer></script>
+</body>
+</html>

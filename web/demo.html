@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Título y descripción: lo que se ve en Google -->
+  <title>Demo: una mañana de pedidos | Samaritano</title>
+  <meta name="description" content="Prueba el programa con siete pedidos de ejemplo: revisa las dudas, contesta al cliente y saca la hoja de almacén. Sin registrarte.">
+  <!-- Dirección de la web. Si cambias de dominio, reemplaza samaritano.es en todos los archivos -->
+  <link rel="canonical" href="https://samaritano.es/demo">
+  <!-- Cómo se ve al compartir el enlace (WhatsApp, LinkedIn, X) -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:site_name" content="Samaritano">
+  <meta property="og:title" content="Demo: una mañana de pedidos | Samaritano">
+  <meta property="og:description" content="Prueba el programa con siete pedidos de ejemplo: revisa las dudas, contesta al cliente y saca la hoja de almacén. Sin registrarte.">
+  <meta property="og:url" content="https://samaritano.es/demo">
+  <meta property="og:image" content="https://samaritano.es/assets/compartir.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Un pedido de WhatsApp convertido en una tabla lista para importar">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Demo: una mañana de pedidos | Samaritano">
+  <meta name="twitter:description" content="Prueba el programa con siete pedidos de ejemplo: revisa las dudas, contesta al cliente y saca la hoja de almacén. Sin registrarte.">
+  <meta name="twitter:image" content="https://samaritano.es/assets/compartir.png">
+  <!-- Iconos -->
+  <link rel="icon" href="favicon.ico" sizes="32x32">
+  <link rel="icon" href="assets/iconos/icono.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/iconos/apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <meta name="theme-color" content="#123f36">
+  <link rel="preload" href="assets/fuentes/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/estilos.css">
+  <link rel="stylesheet" href="css/panel.css">
+</head>
+<body class="programa">
+  <a class="saltar" href="#panel">Saltar al contenido</a>
+  <header class="p-barra">
+    <a class="logo" href="index.html">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M1.500 13C8 11.500 12 14.500 13.800 19.800 17 11.500 22.500 6 31 4 25.500 9 21.500 15.500 18.500 23.500 17 27.500 11.500 28.500 9.500 24.500 7.800 20 5.500 16 1.500 13Z" fill="#0b7a5b"/></svg>
+      <span data-cfg="nombre">Samaritano</span>
+    </a>
+    <div><button type="button" class="p-letra" data-letra aria-pressed="false" aria-label="Letra grande">Aa</button><a class="p-salir" href="index.html">Salir de la demo</a><a class="boton boton--principal boton--chico" href="index.html#contacto">Lo quiero</a></div>
+  </header>
+  <main>
+    <p class="p-aviso">Demo con datos de ejemplo. El servicio real se entrena con tu catálogo y tus clientes. <a href="leer.html?sector=tuyo">Probar con mis productos</a></p>
+    <!-- Lo dibuja js/panel.js -->
+    <div id="panel"><noscript><p>La demo necesita JavaScript. Actívalo en tu navegador para probarla.</p></noscript></div>
+  </main>
+  <script src="js/config.js" defer></script>
+  <script src="js/catalogos.js" defer></script>
+  <script src="js/lector.js" defer></script>
+  <script src="js/panel.js" defer></script>
+</body>
+</html>

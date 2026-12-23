@@ -1,3 +1,6 @@
-# La web pública está en la carpeta web. No hay que compilar nada
+# La web pública está en la carpeta web.
+# Al publicar, Netlify cambia samaritano.es por la dirección real ($URL): así salen bien
+# la foto y el enlace al compartirla. Cuando compres el dominio, se ajusta solo.
 [build]
   publish = "web"
+  command = "find web -type f \\( -name '*.html' -o -name '*.xml' -o -name 'robots.txt' \\) -exec sed -i \"s#https://samaritano\\.es#${URL:-https://samaritano.es}#g\" {} +"

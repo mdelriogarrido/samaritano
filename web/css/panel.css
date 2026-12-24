@@ -60,7 +60,7 @@
 .p-barras small { color: var(--gris); font-size: .88rem; margin-left: 6px; }
 .p-barras b { font-weight: 550; font-variant-numeric: tabular-nums; }
 .p-barras i { grid-column: 1 / -1; height: 8px; width: var(--v); background: var(--acento); border-radius: 0 4px 4px 0; }
-.p-rutas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
+.p-rutas { display: grid; gap: 20px; align-items: start; }
 .p-rutas .p-nada { margin-top: 2px; } .p-rutas .p-duda { display: block; margin-top: 12px; }
 .p-rutas li { padding: 14px 0; } .p-rutas li + li { border-top: 1px solid var(--linea); } .p-rutas li:last-child { padding-bottom: 0; }
 .p-rutas li b, .p-rutas li span { display: block; } .p-rutas li span { color: var(--gris); font-size: .94rem; }
@@ -214,3 +214,15 @@
 .l-campo { display: block; margin-top: 12px; font-weight: 600; } .l-campo .sel, .l-campo input { display: block; width: 100%; height: 46px; margin-top: 6px; padding: 0 12px; border: 1px solid #8a94a6; border-radius: 10px; font-weight: 400; } .l-todo { margin-top: 20px; } .p-rutas .l-carga li { padding: 5px 0; border: 0; } .p-rutas time { color: var(--acento); font-weight: 600; }
 .l-nave { margin-top: 12px; } .p-tabla .l-hueco { display: inline-block; min-width: 0; margin-right: 6px; padding: 1px 7px; font-size: .88rem; } .p-rutas .l-carga ol { padding-left: 0; list-style: none; }
 .l-estado, .l-acciones { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; margin-top: 6px; } .l-estado { padding: 4px 6px 4px 12px; border-radius: 10px; background: var(--ok-f); color: var(--ok); font-weight: 600; } .l-estado.l-mal { background: var(--duda-f); color: var(--duda); } .l-check { display: block; margin: 10px 0; } .l-caduca { margin-bottom: 20px; } .p-rutas .l-estado span { color: inherit; } .p-rutas li > .enlace-p, .a-paradas li > .enlace-p { padding-inline: 0; margin-right: 16px; }
+
+/* Almacén: una zona a la vez, con el resumen a un lado y las paradas al otro */
+.p-pest { overflow-x: auto; scrollbar-width: none; } .p-pest button { flex: none; white-space: nowrap; }
+.l-zonas { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+.l-zonas button { min-height: 44px; padding: 0 16px; border: 1px solid var(--linea); border-radius: 999px; background: #fff; color: var(--tinta); font-weight: 550; }
+.l-zonas button[aria-pressed=true] { border-color: var(--tinta); background: var(--tinta); color: #fff; } .l-zonas i { margin-left: 4px; font-style: normal; font-weight: 400; }
+.l-oculta { display: none; } .p-rutas { grid-template-columns: minmax(0, 1fr); }
+.p-rutas > section:not(.l-oculta) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 36px; align-items: start; }
+.p-rutas > section > ol { margin-top: 0; } .p-rutas > section > ol > li:first-child { padding-top: 0; }
+.l-resumen > details { margin-top: 12px; } .l-mas { margin-top: 8px; } .l-mas summary, .l-resumen > details > summary { min-height: 32px; padding: 6px 0; } .l-mas .enlace-p { min-height: 44px; margin-right: 14px; }
+@media (max-width: 900px) { .p-rutas > section:not(.l-oculta) { grid-template-columns: minmax(0, 1fr); } }
+@media print { .l-zonas, .l-mas, .l-resumen > details { display: none; } .l-oculta { display: block; } .p-rutas > section { break-inside: avoid; } }

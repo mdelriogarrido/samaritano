@@ -54,7 +54,7 @@ Necesitas tres cuentas a tu nombre: GitHub (gratis), Render (de pago) y Claude C
 
 - El precio, el coste y las existencias van en la unidad del producto. Si vendes el vino por cajas de 6 a 35,40 €, pon unidad «caja», 6 unidades por caja y 35,40. Si piden 3 botellas, calcula media caja.
 - Si falta el precio o la unidad, no se inventa nada: la línea sale sin precio.
-- Las existencias bajan al aprobar un pedido y vuelven si lo abres otra vez. Las entradas de género se apuntan en Almacén, Reponer. No están conectadas con el programa de gestión: si también se vende por otro lado, hay que volver a subirlas.
+- Las existencias bajan al aprobar un pedido y vuelven si lo abres otra vez. Las entradas de género se apuntan en Almacén, Recepción. No están conectadas con el programa de gestión: si también se vende por otro lado, hay que volver a subirlas.
 - Las facturas se apuntan a mano o se suben desde Excel. No admite cobros a medias.
 
 ## Antes de meter datos de un cliente de verdad

@@ -28,8 +28,9 @@ Es el programa que usarán tus clientes. La web (carpeta `web`) es el escaparate
 
 ## Qué falta
 
-- [PENDIENTE] Probarla con la IA de verdad. Las pruebas se han hecho con una IA simulada, porque hace falta tu clave.
-- [PENDIENTE] Que WhatsApp y el correo entren solos. La aplicación ya tiene una dirección de entrada (en Ajustes), pero hay que conectarla con tu cuenta de WhatsApp Business y con tu correo.
+- La IA de Base44 se ha probado con 5 pedidos inventados (uno en foto) y leyó bien los 18 productos. [PENDIENTE] Probarla con pedidos reales y, fuera de Base44, con tu clave.
+- El correo de Gmail se conecta desde Ajustes, «Conectar un Gmail». Está probado con un Gmail imitado: [PENDIENTE] probarlo con una cuenta de verdad. Otros correos (Outlook) no están conectados todavía.
+- [PENDIENTE] Que WhatsApp entre solo. Hace falta tu cuenta de WhatsApp Business y darla de alta en Meta.
 - Los kilómetros y las horas de las rutas se calculan en línea recta con un margen y no cuentan el tráfico. El botón de Google Maps sí da el camino real y con tráfico, y funciona también solo con la dirección del cliente. Al abrirlo, Google recibe las coordenadas de las paradas.
 - La colocación cuenta un producto por hueco y no mira el peso ni el tamaño.
 - [PENDIENTE] Los audios. Por ahora hay que escribir o pegar lo que dicen.

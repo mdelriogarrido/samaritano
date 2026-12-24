@@ -29,7 +29,7 @@ let corta = '';
   const M = await import(pathToFileURL(path.join(LIB, 'motor.js')));
   const E = {}; fs.readdirSync(path.join(dir, 'base44/entities')).forEach((f) => { const k = f.replace('.jsonc', ''); E[k] = entidad(k); });
   const base = { E, llm: async () => { throw new Error('sin IA en las pruebas'); }, sube: async (d, tipo) => { const u = 'privado/' + ++n; archivos.set(u, tipo); return u; }, firma: async (u) => 'https://ejemplo.invalid/' + u };
-  const TIPOS = { html: 'text/html; charset=utf-8', css: 'text/css', js: 'text/javascript', svg: 'image/svg+xml', png: 'image/png', ico: 'image/x-icon', woff2: 'font/woff2', webmanifest: 'application/manifest+json' };
+  const TIPOS = { html: 'text/html; charset=utf-8', css: 'text/css', js: 'text/javascript', svg: 'image/svg+xml', png: 'image/png', ico: 'image/x-icon', woff2: 'font/woff2', webmanifest: 'application/manifest+json', txt: 'text/plain; charset=utf-8' };
   const s = http.createServer(async (q, r) => {
     const t = []; for await (const c of q) t.push(c); const u = new URL(q.url, 'http://x'), g = /sesion=([^;]+)/.exec(q.headers.cookie || ''), correo = g ? decodeURIComponent(g[1]) : (q.headers.authorization || '').replace('Bearer ', '');
     const pet = new Request('http://x' + q.url, { method: q.method, headers: { 'content-type': q.headers['content-type'] || '' }, body: q.method === 'POST' ? Buffer.concat(t) : undefined }), da = async (x) => { r.writeHead(x.status, Object.fromEntries(x.headers)); r.end(Buffer.from(await x.arrayBuffer())); };

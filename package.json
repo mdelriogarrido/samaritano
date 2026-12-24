@@ -6,7 +6,7 @@
   "main": "servidor.js",
   "scripts": {
     "start": "node --no-warnings servidor.js",
-    "test": "node --no-warnings --test pruebas/servidor.test.js && npm run test:base44",
+    "test": "node --no-warnings --test pruebas/servidor.test.js pruebas/gmail.test.js && npm run test:base44",
     "test:base44": "BASE44=1 node --test pruebas/servidor.test.js"
   },
   "engines": {

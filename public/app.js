@@ -251,6 +251,12 @@
   function vAjustes() {
     var dir = location.origin + (B44 ? '/api' : '') + '/entrada/' + yo.entrada;
     return '<h1 tabindex="-1">Ajustes</h1><p class="p-sub">' + esc(yo.empresa) + '</p><div class="p-dos"><section class="p-caja"><h2>Cambiar la contraseña</h2>' + fClave() + '</section><section class="p-caja"><h2>Entrada automática</h2><p class="p-nada">Otro programa puede mandar aquí los pedidos que llegan por WhatsApp o correo. Quien tenga esta dirección puede meter pedidos: no la compartas.</p><p class="a-clave">' + esc(dir) + '</p><div class="p-pie"><button type="button" class="boton boton--borde boton--chico" data-nueva-entrada>Cambiar la dirección</button></div></section></div>' +
+      '<details class="p-caja a-uno a-gmail"><summary>Conectar un Gmail</summary><p class="p-nada">Los correos que tengan la etiqueta «Pedidos» entrarán solos, cada 5 minutos. Se hace una vez, desde un ordenador y con la cuenta que recibe los pedidos.</p><ol>' +
+      '<li>Copia este código. Lleva dentro tu dirección de entrada: no se lo pases a nadie.<div class="p-resp"><label for="gmail">Código para Gmail</label><textarea id="gmail" rows="4" readonly>Cargando…</textarea><p><button type="button" class="boton boton--principal boton--chico" data-copia="gmail">Copiar</button></p></div></li>' +
+      '<li>Abre <a href="https://script.google.com/home/projects/create" target="_blank" rel="noopener">script.google.com</a>, borra lo que haya, pega el código y guarda.</li>' +
+      '<li>Arriba, elige «instalar» y pulsa «Ejecutar». Google pide permiso para leer tu correo y avisa de que no conoce la aplicación, porque el código es tuyo. Entra en «Configuración avanzada» y acepta.</li>' +
+      '<li>En Gmail, crea un filtro con los correos de tus clientes y ponle la etiqueta «Pedidos».</li>' +
+      '<li>Manda un pedido de prueba desde otro correo. En unos 5 minutos lo verás en Pedidos.</li></ol><p class="p-nada">Lo que no se pueda leer queda en Gmail con la etiqueta «Pedidos/Mirar a mano». Si cambias la dirección de entrada, repite estos pasos. Para quitarlo, ejecuta «parar».</p></details>' +
       '<section class="p-caja a-uno"><h2>Registro</h2><ol class="p-registro" data-registro><li>Cargando…</li></ol></section>';
   }
   var empresas = [], clave = null;
@@ -284,6 +290,7 @@
     raiz.querySelectorAll('[data-ancho]').forEach(function (i) { i.style.setProperty('--v', i.dataset.ancho + '%'); });
     var or = raiz.querySelectorAll('[data-original]'); if (or.length) pide('archivo?id=' + pedido.id).then(function (d) { or.forEach(function (x) { x[x.dataset.original] = d.url; }); }).catch(error);
     if (foco) { var e = $(foco) || $('h1'); e.focus({ preventScroll: true }); if (foco !== 'h1') e.scrollIntoView({ block: 'nearest' }); }
+    if (yo && !solo && !yo.dueno && vista === 'ajustes') fetch((B44 ? '/app/' : '/') + 'gmail.txt').then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (t) { var g = $('#gmail'); if (g) g.value = t.replace('AQUI_LA_DIRECCION', location.origin + (B44 ? '/api' : '') + '/entrada/' + yo.entrada); }).catch(function () { var g = $('#gmail'); if (g) g.value = 'No se ha podido cargar. Recarga la página.'; });
     if (yo && !solo && !yo.dueno && vista === 'ajustes') pide('registro').then(function (r) { var o = $('[data-registro]'); if (o) o.innerHTML = r.length ? r.map(function (x) { return '<li><time>' + dia(x.cuando) + '</time><span><b>' + esc(x.texto) + '</b>' + (x.pedido_id ? 'Pedido ' + x.pedido_id + ' · ' : '') + esc(x.quien) + '</span></li>'; }).join('') : '<li>Aún nada.</li>'; }).catch(error);
   }
   function carga() {

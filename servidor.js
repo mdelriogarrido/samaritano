@@ -62,7 +62,7 @@ const DUENO = {
 const LIBRES = ['GET yo', 'POST salir', 'POST clave'];
 
 /* ---------- Servidor ---------- */
-const TIPOS = { html: 'text/html; charset=utf-8', css: 'text/css', js: 'text/javascript', svg: 'image/svg+xml', png: 'image/png', ico: 'image/x-icon', woff2: 'font/woff2', webmanifest: 'application/manifest+json' };
+const TIPOS = { html: 'text/html; charset=utf-8', css: 'text/css', js: 'text/javascript', svg: 'image/svg+xml', png: 'image/png', ico: 'image/x-icon', woff2: 'font/woff2', webmanifest: 'application/manifest+json', txt: 'text/plain; charset=utf-8' };
 const PUBLICOS = new Map(fs.readdirSync(path.join(__dirname, 'public')).map((n) => ['/' + n, n])); PUBLICOS.set('/', 'index.html');
 async function cuerpo(q, max) {
   const t = []; let n = 0;

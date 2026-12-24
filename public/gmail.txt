@@ -1,0 +1,77 @@
+// Samaritano: pasa solos a la aplicación los pedidos que llegan a este Gmail.
+// Mira cada 5 minutos los correos que tienen la etiqueta «Pedidos». No borra ni contesta nada.
+// Esta dirección es como una contraseña: no compartas este código con nadie.
+const DIRECCION = 'AQUI_LA_DIRECCION';
+const ETIQUETA = 'Pedidos', REVISAR = 'Pedidos/Mirar a mano';
+
+// Elige «instalar» arriba y pulsa «Ejecutar». Solo hace falta una vez
+function instalar() {
+  const p = PropertiesService.getScriptProperties();
+  [ETIQUETA, REVISAR].forEach((n) => GmailApp.getUserLabelByName(n) || GmailApp.createLabel(n));
+  if (!p.getProperty('desde')) p.setProperty('desde', String(Date.now())); // los correos de antes no se mandan
+  ScriptApp.getProjectTriggers().filter((t) => t.getHandlerFunction() === 'mirar').forEach((t) => ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger('mirar').timeBased().everyMinutes(5).create();
+  console.log('Listo. Desde ahora, los correos con la etiqueta «' + ETIQUETA + '» entran solos en Samaritano.');
+}
+
+// Para dejar de mandar pedidos
+function parar() {
+  ScriptApp.getProjectTriggers().forEach((t) => ScriptApp.deleteTrigger(t));
+  PropertiesService.getScriptProperties().deleteProperty('desde');
+  console.log('Parado. Ya no se manda ningún correo.');
+}
+
+function mirar() {
+  const cierre = LockService.getScriptLock(); if (!cierre.tryLock(1000)) return; // la vez anterior no ha terminado
+  try {
+    const p = PropertiesService.getScriptProperties(), desde = +p.getProperty('desde'), empieza = Date.now(); if (!desde) return;
+    const hechos = p.getProperties(), mio = [Session.getEffectiveUser().getEmail(), ...GmailApp.getAliases()].map((c) => c.toLowerCase());
+    // Lo mandado hace más de 10 días ya no hace falta recordarlo: solo se miran los últimos 7
+    Object.keys(hechos).filter((k) => k.startsWith('m_') && +hechos[k] < empieza - 10 * 864e5).forEach((k) => p.deleteProperty(k));
+    const mensajes = [];
+    GmailApp.search('label:"' + ETIQUETA + '" newer_than:7d', 0, 100).forEach((hilo) => hilo.getMessages().forEach((m) => {
+      if (m.getDate().getTime() >= desde && !m.isDraft() && !hechos['m_' + m.getId()] && !mio.includes(correo(m))) mensajes.push({ m, hilo });
+    }));
+    mensajes.sort((a, b) => a.m.getDate() - b.m.getDate());
+    let fallos = 0;
+    for (const { m, hilo } of mensajes) {
+      if (Date.now() - empieza > 24e4) return; // lo que quede, la próxima vez
+      const r = manda(m); if (r === 'luego') { if (++fallos === 3) return; continue; }
+      p.setProperty('m_' + m.getId(), String(Date.now()));
+      if (r === 'revisar') hilo.addLabel(GmailApp.getUserLabelByName(REVISAR) || GmailApp.createLabel(REVISAR));
+    }
+  } finally { cierre.releaseLock(); }
+}
+
+function correo(m) { const t = m.getFrom(), x = t.match(/<([^<>]+)>\s*$/); return (x ? x[1] : t).trim().toLowerCase(); }
+
+// Quita lo que se arrastra de los correos anteriores al contestar, para no pedir dos veces lo mismo
+function limpio(t) {
+  const ls = String(t || '').replace(/\r/g, '').split('\n');
+  const cita = (l) => /^\s*(El|On)\b.*\d.*(escribió|wrote):\s*$/.test(l); // a veces ocupa dos líneas
+  const n = ls.findIndex((l, i) => cita(l) || (/\d/.test(l) && !cita(ls[i + 1] || '') && cita(l + ' ' + (ls[i + 1] || ''))) || /^\s*-{2,}\s*(Mensaje original|Original Message)\s*-{2,}/i.test(l));
+  return (n < 0 ? ls : ls.slice(0, n)).filter((l) => !/^\s*>/.test(l)).join('\n').trim().slice(0, 19000);
+}
+
+// Manda un correo. Devuelve 'bien', 'revisar' (algo no se ha podido leer) o 'luego' (sin conexión: se repite)
+function manda(m) {
+  const de = correo(m), texto = limpio(m.getPlainBody()), todos = m.getAttachments({ includeInlineImages: false, includeAttachments: true });
+  const valen = todos.filter((a) => /^(image\/(jpeg|png|webp)|application\/pdf)$/.test(a.getContentType()) && a.getSize() < 10e6);
+  let revisar = valen.length < todos.length, entro = false;
+  // El primer archivo va con el texto; los demás, cada uno en su pedido
+  for (const [i, a] of valen.entries()) {
+    const r = envia({ de, texto: i ? '' : texto, archivo: Utilities.base64Encode(a.getBytes()) });
+    if (r === 'luego' && !entro) return r;
+    if (r === 'bien') entro = true; else revisar = true;
+  }
+  // Si no hay archivos, o no se han podido leer, va el texto solo
+  if (!entro && texto) { const r = envia({ de, texto }); if (r === 'luego') return r; if (r === 'bien') entro = true; }
+  return entro && !revisar ? 'bien' : 'revisar';
+}
+
+function envia(d) {
+  let r; try { r = UrlFetchApp.fetch(DIRECCION, { method: 'post', contentType: 'application/json', payload: JSON.stringify(d), muteHttpExceptions: true }); } catch (e) { return 'luego'; }
+  const n = r.getResponseCode(); if (n === 200) return 'bien';
+  console.log('No ha entrado un correo (' + n + '): ' + r.getContentText().slice(0, 200));
+  return n === 404 || n === 429 || n >= 500 ? 'luego' : 'revisar'; // 404: la dirección ha cambiado y hay que ponerla de nuevo
+}

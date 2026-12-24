@@ -71,11 +71,6 @@
     d.querySelectorAll('.sube').forEach(function (e) {
       if (e.getBoundingClientRect().top < window.innerHeight) e.classList.remove('sube'); else obs.observe(e);
     });
-    var mini = d.querySelector('[data-mini]');
-    if (mini) {
-      var o2 = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { mini.classList.add('anima'); o2.disconnect(); } }, { threshold: 0.35 });
-      o2.observe(mini);
-    }
   } else d.querySelectorAll('.sube').forEach(function (e) { e.classList.remove('sube'); });
 
   /* ---------- 6. URL limpias: quita ".html" de la barra (Netlify y Vercel las sirven igual) ---------- */
@@ -104,5 +99,18 @@
     var s = d.createElement('script'); s.type = 'application/ld+json';
     s.textContent = JSON.stringify({ '@context': 'https://schema.org', '@graph': [org, servicio, faq] });
     d.head.appendChild(s);
+  }
+
+  /* ---------- 8. Vídeo de la portada ----------
+     Un botón grande en lugar de los controles, hasta que se pulsa. */
+  var caja = d.querySelector('[data-video]');
+  if (caja) {
+    var video = caja.querySelector('video'), play = caja.querySelector('button');
+    video.controls = false; play.hidden = false;
+    play.addEventListener('click', function () {
+      play.hidden = true; video.controls = true; video.focus();
+      var va = video.play();
+      if (va) va.catch(function () { /* si el navegador no deja, quedan los controles */ });
+    });
   }
 })();

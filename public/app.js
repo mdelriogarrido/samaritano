@@ -8,6 +8,13 @@
 
   // En Base44 las cuentas las lleva la plataforma: aquí no hay contraseñas, solo el pase que deja al entrar
   var B44 = 'base44' in document.documentElement.dataset, como = '';
+  // Al volver de entrar con Google, el permiso viene en la dirección: se guarda y se quita de la vista
+  if (B44) (function () {
+    var u = new URL(location.href), t = u.searchParams.get('access_token'); if (!t) return;
+    ['access_token', 'is_new_user'].forEach(function (k) { u.searchParams.delete(k); });
+    history.replaceState(null, '', u.pathname + u.search + u.hash);
+    try { localStorage.setItem('base44_access_token', t); localStorage.setItem('token', t); } catch (e) { /* sin sitio donde guardarlo: volverá a pedir entrar */ }
+  })();
   function pase() { try { return localStorage.getItem('base44_access_token') || localStorage.getItem('token'); } catch (e) { return null; } }
   function aEntrar() { location.href = '/login?returnTo=' + encodeURIComponent('/app/' + (compartido ? '?texto=' + encodeURIComponent(compartido.slice(0, 1500)) : '')); }
 

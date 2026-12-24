@@ -16,6 +16,6 @@
     "@anthropic-ai/sdk": "^1.25.0"
   },
   "devDependencies": {
-    "sql.js": "^1.13.0"
+    "sql.js": "1.13.0"
   }
 }

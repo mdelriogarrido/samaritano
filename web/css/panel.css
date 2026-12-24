@@ -60,7 +60,7 @@
 .p-barras small { color: var(--gris); font-size: .88rem; margin-left: 6px; }
 .p-barras b { font-weight: 550; font-variant-numeric: tabular-nums; }
 .p-barras i { grid-column: 1 / -1; height: 8px; width: var(--v); background: var(--acento); border-radius: 0 4px 4px 0; }
-.p-rutas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; align-items: start; }
+.p-rutas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
 .p-rutas .p-nada { margin-top: 2px; } .p-rutas .p-duda { display: block; margin-top: 12px; }
 .p-rutas li { padding: 14px 0; } .p-rutas li + li { border-top: 1px solid var(--linea); } .p-rutas li:last-child { padding-bottom: 0; }
 .p-rutas li b, .p-rutas li span { display: block; } .p-rutas li span { color: var(--gris); font-size: .94rem; }

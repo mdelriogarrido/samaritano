@@ -27,3 +27,12 @@ for (const f in T) {
 const RUTAS = { login: 'LoginPage', register: 'RegisterPage', 'forgot-password': 'ForgotPasswordPage', 'reset-password': 'ResetPasswordPage', mfa: 'MfaPage' };
 for (const r in RUTAS) { const x = path.join(base, 'routes', r + '.jsx'); if (!fs.existsSync(x)) fs.writeFileSync(x, `import { createFileRoute } from "@tanstack/react-router";\nimport { ${RUTAS[r]} } from "@/components/auth/${RUTAS[r]}";\n\nexport const Route = createFileRoute("/${r}")({ ssr: false, component: ${RUTAS[r]} });\n`); }
 console.log(mal ? mal + ' textos sin cambiar' : 'Todo traducido');
+// El logo de Samaritano en las pantallas de cuentas, en vez del icono de cada una
+{
+  const x = path.join(base, 'components/auth/AuthLayout.jsx'), g = /<g .*<\/g>/.exec(fs.readFileSync(path.join(__dirname, '../public/icono.svg'), 'utf8'))[0].replace(/stroke-width/g, 'strokeWidth').replace(/stroke-linecap/g, 'strokeLinecap').replace(/ transform="[^"]*"/, '');
+  let t = fs.readFileSync(x, 'utf8');
+  if (!t.includes('viewBox="0 0 32 32"')) {
+    const n = t.replace(/<Icon className="[^"]*" aria-hidden="true" \/>/, '<svg viewBox="0 0 32 32" className="h-9 w-9" aria-hidden="true">' + g + '</svg>').replace('{ icon: Icon, title', '{ title');
+    if (n.includes('<svg') && !n.includes('Icon')) fs.writeFileSync(x, n); else console.log('AuthLayout.jsx: no encuentro el icono');
+  }
+}

@@ -106,11 +106,29 @@
   var caja = d.querySelector('[data-video]');
   if (caja) {
     var video = caja.querySelector('video'), play = caja.querySelector('button');
+    var ruta = video.querySelector('source').src, rotulo = play.innerHTML, entero = false;
     video.controls = false; play.hidden = false;
-    play.addEventListener('click', function () {
+    var arranca = function () {
       play.hidden = true; video.controls = true; video.focus();
       var va = video.play();
       if (va) va.catch(function () { /* si el navegador no deja, quedan los controles */ });
+    };
+    // Safari no reproduce un vídeo si el servidor no lo da por trozos (código 206).
+    // Se pregunta al acercarse, sin descargarlo; si no los da, al pulsar se baja entero.
+    var pregunta = function () {
+      var corta = new AbortController();
+      fetch(ruta, { headers: { Range: 'bytes=0-1' }, signal: corta.signal }).then(function (r) { entero = r.ok && r.status !== 206; corta.abort(); }).catch(function () { /* sin red: se intenta normal */ });
+    };
+    if ('IntersectionObserver' in window && location.protocol !== 'file:') {
+      var ov = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { ov.disconnect(); pregunta(); } });
+      ov.observe(caja);
+    }
+    play.addEventListener('click', function () {
+      if (!entero) return arranca();
+      play.disabled = true; play.textContent = 'Cargando…';
+      fetch(ruta).then(function (r) { if (!r.ok) throw r; return r.blob(); }).then(function (b) { video.src = URL.createObjectURL(b); })
+        .catch(function () { /* se intenta con la dirección normal */ })
+        .then(function () { play.disabled = false; play.innerHTML = rotulo; arranca(); });
     });
   }
 })();
